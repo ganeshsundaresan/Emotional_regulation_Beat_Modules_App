@@ -123,6 +123,13 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
 .maya .shoe{position:absolute;top:164px;width:24px;height:12px;background:#fdfdfb;border:2px solid #d9d4c8;border-radius:9px 9px 4px 4px;z-index:1;}
 .maya .shoe.l{left:39px;} .maya .shoe.r{left:57px;}
 .maya.up{left:34%;bottom:20%;transform:scale(1.07);} /* walks toward the board */
+.storybar{margin-top:10px;border:2px solid var(--ink);border-radius:10px;padding:9px 12px;
+  background:rgba(4,8,26,.5);font-size:14.5px;min-height:40px;color:var(--ink);}
+.storybar b{color:var(--gold);font-family:'Poppins',sans-serif;font-size:10px;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:2px;}
+.pitov{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;background:rgba(4,8,26,.9);color:#fff;text-align:center;padding:16px;}
+.pupil{position:absolute;font-size:34px;opacity:0;transition:opacity 1.2s;z-index:3;}
+.pupil.show{opacity:.95;}
 /* signal pips live INSIDE Maya's wrapper so they track her automatically */
 .pip{font-size:20px;line-height:1;z-index:5;opacity:0;transform:scale(.4);transition:opacity .5s,transform .5s;}
 .pip.on{opacity:1;transform:scale(1);animation:pipfloat 2.2s ease-in-out infinite;}
@@ -276,6 +283,17 @@ body.highcontrast{--card:#0d1330;--ink:#fff;--soft:#dfe6ff;}
       <div class="talk t-maya" id="bub-m" role="status" aria-live="polite"></div>
       <div class="talk t-final" id="bub-f" role="status" aria-live="polite"></div>
       <div class="claps" id="claps" aria-hidden="true">👏👏👏</div>
+      <span class="pupil" id="pu1" aria-hidden="true" style="left:16%;bottom:24%;">🧒</span>
+      <span class="pupil" id="pu2" aria-hidden="true" style="left:74%;bottom:22%;">🧍‍♀️</span>
+      <span class="pupil" id="pu3" aria-hidden="true" style="left:62%;bottom:36%;">🧑</span>
+      <div class="pitov" id="pitov" hidden>
+        <p class="script" style="color:#ffe9a8;font-size:21px;">the storm got big — it happens. it's okay.</p>
+        <p style="font-weight:600;font-size:16px;">Breathe one slow breath with Maya: hold while it grows, release while it shrinks.</p>
+        <div class="ring" id="pitring" role="button" tabindex="0" aria-label="Guided recovery breath: hold while it grows, release while it shrinks">
+          <span class="face" aria-hidden="true"></span>
+          <span class="lbl" id="pitlbl">READY</span>
+        </div>
+      </div>
 
       <!-- breathing ring above Maya -->
       <div class="ringwrap" id="ringwrap">
@@ -284,6 +302,11 @@ body.highcontrast{--card:#0d1330;--ink:#fff;--soft:#dfe6ff;}
           <span class="lbl" id="ringlbl">READY</span>
         </div>
       </div>
+    </div>
+
+    <!-- the story, narrated -->
+    <div class="storybar" role="status" aria-live="polite">
+      <b>Story</b><span id="story-x">Tuesday morning. Miss Cole's classroom — Maya, 13, is halfway through her worksheet when…</span>
     </div>
 
     <!-- instructions: slow and explicit -->
@@ -339,7 +362,20 @@ body.highcontrast{--card:#0d1330;--ink:#fff;--soft:#dfe6ff;}
 "use strict";
 var $=function(id){return document.getElementById(id);};
 var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
-var S={soundOn:true,t:55,breaths:0};
+var S={soundOn:true,t:55,breaths:0,started:false,pit:false,driftT:null};
+/* the story, beat by beat */
+var STORY={
+ b0:"Tuesday morning. Miss Cole's classroom — Maya, 13, is halfway through her worksheet when…",
+ b1:"the announcement lands. Maya's heart starts tapping.",
+ b2:"the room turns warm and busy. Her shoulders climb toward her ears.",
+ b3:"the wait feels long. The ring appears — her breathing beacon.",
+ b4:"one slow breath in… and out. Her shoulders drop.",
+ b4b:"two breaths. The storm stays a cloud.",
+ pit:"the wait won for a moment — the storm got big. Breathe one slow breath with her.",
+ b5:"Miss Cole calls her name. Maya steps to the front, steadier than yesterday's Maya.",
+ b6:"“Good morning, everyone.” The class leans in. Scene complete."
+};
+function story(k){$('story-x').textContent=STORY[k];}
 function tone(f,d,v,t){
   if(!S.soundOn)return;
   try{
@@ -362,6 +398,44 @@ function hud(){
   $('face').textContent=S.t<40?'🙂':(S.t<75?'😟':'😰');
   $('tval').textContent=Math.round(S.t)+'%';
   document.querySelector('.hud .meter').setAttribute('aria-valuenow',Math.round(S.t));
+  if(S.t>=100&&!S.pit){pitStop();}
+}
+/* drift: the wait feeds the tension while she's stuck facing the class */
+function startDrift(){
+  clearInterval(S.driftT);
+  var last=performance.now();
+  S.driftT=setInterval(function(){
+    var now=performance.now(),dt=(now-last)/1000;last=now;
+    if(!S.started||S.pit)return;
+    if(R.done<2&&document.getElementById("endcard").hidden){S.t+=0.9*dt;hud();}
+  },400);
+}
+
+/* ---------- OVERLOAD PIT STOP: the story moment where the storm wins for a beat ---------- */
+function pitStop(){
+  if(S.pit||!S.started)return; S.pit=true;
+  clearInterval(S.driftT);
+  var ov=$('pitov');ov.hidden=false;
+  story("pit"); tone(196,0.16,0.05,'square'); tone(180,0.4,0.05,'triangle');
+  var ring=$('pitring'),lbl=$('pitlbl');
+  var phase="in",arm=false,held=false,started=false,timer=null;
+  function ph(p){phase=p;ring.classList.toggle("out",p==="out");
+    if(p==="in"){ring.style.transition="transform 4s linear";ring.style.transform="scale(1.6)";lbl.textContent="BREATHE IN ✦ hold";}
+    else{ring.style.transition="transform 4s linear";ring.style.transform="scale(1)";lbl.textContent="BREATHE OUT ✦ let go";}
+    clearTimeout(timer);timer=setTimeout(function(){ph(p==="in"?"out":"in");},4000);
+  }
+  function done(){
+    clearTimeout(timer);clearTimeout(S.pitTo);
+    ring.removeEventListener("pointerdown",pdown);ring.removeEventListener("pointerup",pup);
+    S.pit=false;ov.hidden=true;S.t=58;hud();soft();story("b4b");
+  }
+  S.pitTo=setTimeout(done,30000);
+  function pdown(e){e.preventDefault();held=true;if(!started){started=true;ph("in");}else if(phase==="in")arm=true;}
+  function pup(){if(!held)return;held=false;if(phase==="out"&&arm)done();else arm=(phase==="in");}
+  ring.addEventListener("pointerdown",pdown);
+  ring.addEventListener("pointerup",pup);
+  ring.addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();held=true;if(!started){started=true;ph("in");}else if(phase==="in")arm=true;}});
+  ring.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter"){held=false;if(phase==="out"&&arm)done();}});
 }
 
 /* ---------- GAMIFICATION: score, perfect timing, combo, quests, stars ---------- */
@@ -385,18 +459,20 @@ function say(el,text){ /* swap a bubble with a readable fade */
 }
 function beat1(){ // announcement
   say($('bub-t'),'Surprise! Everyone will present their work to the class today.');
+  story('b1');S.t=58;hud();
   quest('q1');tone(300,0.1,0.05);
   setTimeout(beat2,3400);
 }
 function beat2(){ // Maya notices signals
   $('pip-h').classList.add('on');$('pip-s').classList.add('on');
-  quest('q2');S.t=62;hud();
+  quest('q2');story('b2');S.t=66;hud();
   say($('bub-m'),'“My heart is tapping… my shoulders are climbing.”');
   setTimeout(startBeacon,3600);
 }
 function startBeacon(){
   $('ringwrap').style.display='';
   $('ringlbl').textContent='HOLD ME';
+  story('b3');startDrift();
   var hint=$('instr');
   hint.innerHTML='<span class="pill" style="transform:rotate(-2deg);">BREATHE WITH MAYA</span> <span>Press & <b>hold</b> while the ring grows (IN) · <b>let go</b> while it shrinks (OUT)</span>';
 }
@@ -452,6 +528,7 @@ function up(){
 function breathDone(){
   R.done++;R.armed=false;
   $('s'+R.done).classList.add('on');
+  story(R.done===1?'b4':'b4b');
   /* release timing inside the shrink window → PERFECT */
   var elapsed=(performance.now()-R.tOut)/1000,perfect=elapsed<=1.7;
   var gained=40;
@@ -469,6 +546,7 @@ function breathDone(){
   if(R.perfectStreak>=2&&!S.combo){S.combo=true;$('streakchip').hidden=false;addScore(15,'COMBO ×2 +15',true);}
   if(R.done>=2){
     $('ringlbl').textContent='STEADY ✦';ring.classList.remove('grow2','out');clearTimeout(R.timer);
+    clearInterval(S.driftT);
     finish();
   }else{
     $('ringlbl').textContent='one more…';
@@ -492,13 +570,15 @@ ring.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter'){up();
 function finish(){
   $('instr').innerHTML='<span class="pill" style="transform:rotate(-2deg);">STEADY</span> <span>The ring did its job — tension down, shoulders down. Ready.</span>';
   setTimeout(function(){
+    story('b5');
+    ['pu1','pu2','pu3'].forEach(function(id){$(id).classList.add('show');});
     say($('bub-t'),'“Thank you, Maya — you’re first.”');
     setTimeout(function(){
       say($('bub-f'),'“I’m nervous. I can start with my first sentence.”');
       $('maya').classList.add('up');
       $('claps').classList.add('show');
       quest('q4');chime();
-      setTimeout(showEnd,3800);
+      setTimeout(function(){story('b6');setTimeout(showEnd,3400);},2600);
     },2800);
   },1600);
 }
@@ -538,12 +618,14 @@ hud();
 $('btn-start').addEventListener('click',function(){
   this.hidden=true;
   try{S.ac=S.ac||new (window.AudioContext||window.webkitAudioContext)();S.ac.resume&&S.ac.resume();}catch(e){}
-  tone(523,0.1,0.06);
+  S.started=true;story('b0');tone(523,0.1,0.06);
   beat1();
 });
 $('btn-again').addEventListener('click',function(){
   S.t=55;S.breaths=0;R.done=0;R.armed=false;R.held=false;R.phase='ready';R.perfectStreak=0;
-  S.score=0;S.perf=0;S.combo=false;
+  S.score=0;S.perf=0;S.combo=false;S.pit=false;
+  clearInterval(S.driftT);$('pitov').hidden=true;
+  ['pu1','pu2','pu3'].forEach(function(id){$(id).classList.remove('show');});
   clearTimeout(R.timer);
   ['s1','s2'].forEach(function(id){$(id).classList.remove('on');});
   ['q1','q2','q3','q4'].forEach(function(id){$(id).classList.remove('on');});
@@ -552,7 +634,7 @@ $('btn-again').addEventListener('click',function(){
   $('maya').classList.remove('up');$('claps').classList.remove('show');
   $('pip-h').classList.remove('on');$('pip-s').classList.remove('on');
   $('endcard').hidden=true;$('btn-again').hidden=true;$('btn-start').hidden=false;
-  hud();window.scrollTo(0,0);
+  hud();story('b0');window.scrollTo(0,0);
 });
 $('t-sound').addEventListener('click',function(){S.soundOn=!S.soundOn;this.setAttribute('aria-pressed',String(S.soundOn));if(S.soundOn)soft();});
 $('t-motion').addEventListener('click',function(){this.setAttribute('aria-pressed',String(document.body.classList.toggle('reducedmotion')));});
@@ -561,7 +643,8 @@ $('t-notes').addEventListener('click',function(){$('notes').classList.toggle('op
 $('mayaimg').addEventListener('error',function(){
   this.hidden=true;document.getElementById('mayafallback').hidden=false;
 });
-window.__sc1={st:function(){return S;},ringState:function(){return R;},start:beathack};
+window.__sc1={st:function(){return S;},ringState:function(){return R;},start:beathack,
+  setT:function(v){S.t=v;hud();}};
 function beathack(){beat1();}
 })();
 </script>
