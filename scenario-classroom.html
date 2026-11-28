@@ -90,19 +90,35 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
 .cabinet::before,.cabinet::after{content:"";position:absolute;top:8px;bottom:8px;width:40px;background:#c9975f;border:3px solid #8a5f33;}
 .cabinet::before{left:8px;} .cabinet::after{right:8px;}
 /* desks */
-.desk{height:30px;background:#b5834f;border:3px solid #8a5f33;box-shadow:0 3px 0 rgba(0,0,0,.22);}
+.desk{height:30px;background:#b5834f;border:3px solid #8a5f33;box-shadow:0 3px 0 rgba(0,0,0,.22);z-index:2;}
 .desk .leg{position:absolute;left:16px;right:16px;top:100%;height:16px;background:#8a5f33;}
 .desk .book{position:absolute;top:-14px;width:34px;height:11px;background:#e7e2d3;border:2px solid #8a5f33;}
 .d1{left:2%;bottom:16%;width:150px;} .d1 .book{left:52px;}
 .d2{left:38%;bottom:7%;width:170px;} .d2 .book{left:62px;}
 .d3{left:72%;bottom:15%;width:150px;} .d3 .book{left:50px;}
 /* teacher at the board */
-.teacher{left:36%;top:34%;font-size:56px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));z-index:3;}
-/* MAYA at her desk (front crop of the character sheet, white killed by multiply) */
-.maya{left:44.5%;bottom:9%;width:118px;height:150px;background:#fff url('maya.jpg') no-repeat;
-  background-size:470px auto;background-position:-63px -45px;border-radius:8px;mix-blend-mode:multiply;
-  filter:drop-shadow(0 3px 4px rgba(60,50,30,.35));z-index:4;transition:left 2.4s ease;}
-.maya.up{left:49%;bottom:20%;} /* walks toward the front at the end */
+.teacher{left:35%;top:30%;font-size:72px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));z-index:3;}
+/* MAYA at her desk — pure CSS character, official-sheet palette
+   (dark brown hair, denim jacket, teal tee, black leggings, white shoes) */
+.maya{left:44.5%;bottom:8.5%;width:120px;height:182px;z-index:1;transition:left 2.4s ease,bottom 2.4s ease,transform 2.4s ease;}
+.maya .hairback{position:absolute;left:16px;top:4px;width:88px;height:66px;background:#4a3226;border-radius:40px 40px 24px 24px;}
+.maya .head{position:absolute;left:27px;top:12px;width:66px;height:60px;background:#f5c9a6;border-radius:26px 26px 18px 18px;}
+.maya .fringe{position:absolute;left:22px;top:2px;width:76px;height:26px;background:#4a3226;border-radius:28px 28px 12px 12px;}
+.maya .eye{position:absolute;top:38px;width:9px;height:10px;background:#2d2118;border-radius:50%;}
+.maya .eye.l{left:16px;} .maya .eye.r{left:40px;}
+.maya .cheek{position:absolute;top:46px;width:11px;height:6px;background:#e8a47f;border-radius:50%;opacity:.85;}
+.maya .cheek.l{left:11px;} .maya .cheek.r{left:43px;}
+.maya .smile{position:absolute;left:26px;top:50px;width:14px;height:7px;border-bottom:2.5px solid #8a5a3a;border-radius:0 0 10px 10px;}
+.maya .jacket{position:absolute;left:27px;top:68px;width:66px;height:54px;background:#4a7db5;border-radius:14px 14px 7px 7px;}
+.maya .tee{position:absolute;left:46px;top:71px;width:28px;height:46px;background:#1f5f63;border-radius:7px;}
+.maya .arm{position:absolute;top:72px;width:14px;height:42px;background:#4a7db5;border-radius:7px;}
+.maya .arm.l{left:22px;transform:rotate(4deg);} .maya .arm.r{left:84px;transform:rotate(-4deg);}
+.maya .hand{position:absolute;bottom:-2px;width:12px;height:10px;background:#f5c9a6;border-radius:50%;}
+.maya .leg{position:absolute;top:120px;width:18px;height:46px;background:#17171b;border-radius:7px;}
+.maya .leg.l{left:43px;} .maya .leg.r{left:59px;}
+.maya .shoe{position:absolute;top:164px;width:24px;height:12px;background:#fdfdfb;border:2px solid #d9d4c8;border-radius:9px 9px 4px 4px;z-index:1;}
+.maya .shoe.l{left:39px;} .maya .shoe.r{left:57px;}
+.maya.up{left:34%;bottom:20%;transform:scale(1.07);} /* walks toward the board */
 /* signal pips on Maya */
 .pip{font-size:26px;z-index:5;opacity:0;transform:scale(.4);transition:opacity .5s,transform .5s;}
 .pip.on{opacity:1;transform:scale(1);animation:pipfloat 2.2s ease-in-out infinite;}
@@ -234,7 +250,16 @@ body.highcontrast{--card:#0d1330;--ink:#fff;--soft:#dfe6ff;}
       <div class="desk d2"><span class="leg"></span><span class="book"></span></div>
       <div class="desk d3"><span class="leg"></span><span class="book"></span></div>
       <div class="teacher" aria-hidden="true">👩‍🏫</div>
-      <div class="maya" id="maya" role="img" aria-label="Maya at her desk"></div>
+      <div class="maya" id="maya" role="img" aria-label="Maya standing at her desk">
+        <span class="hairback"></span><span class="head"></span><span class="fringe"></span>
+        <span class="eye l"></span><span class="eye r"></span>
+        <span class="cheek l"></span><span class="cheek r"></span>
+        <span class="smile"></span>
+        <span class="jacket"></span><span class="tee"></span>
+        <span class="arm l"><i class="hand"></i></span><span class="arm r"><i class="hand"></i></span>
+        <span class="leg l"></span><span class="leg r"></span>
+        <span class="shoe l"></span><span class="shoe r"></span>
+      </div>
       <span class="pip heart" id="pip-h" aria-hidden="true">❤️</span>
       <span class="pip shoulder" id="pip-s" aria-hidden="true">💪</span>
       <div class="talk t-teacher" id="bub-t" role="status" aria-live="polite">Surprise! Everyone will present their work to the class today.</div>
