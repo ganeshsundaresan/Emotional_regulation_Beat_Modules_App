@@ -1,0 +1,164 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Managing Maya · Homework Frustration</title><style>
+:root{
+  --frame:#0b1330; --card:#1b2557; --ink:#e9eeff; --soft:#a8b6ea;
+  --royal:#ffcb05; --cta:#e3350d; --cta-shadow:#7f1c05; --gold:#ffcb05;
+  --red:#e3350d; --calm:#4caf6d; --amber:#f6d743; --alert:#e3350d;
+  --bubble:#f7f9ff; --shadow:4px 4px 0 rgba(4,8,26,.9);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--frame);color:var(--ink);
+  font-family:'Fredoka','Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px 34px;user-select:none;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);padding:16px;position:relative;}
+.pill{font-family:'Poppins',sans-serif;font-size:11px;font-weight:800;letter-spacing:.4px;background:var(--gold);color:#000;border:2px solid #000;border-radius:0;padding:4px 9px;box-shadow:3px 3px 0 rgba(0,0,0,.5);display:inline-block;}
+.pill.dim{opacity:.6;}
+.chip{font-family:'Poppins',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;border-radius:4px;padding:4px 9px;display:inline-block;border:2px solid var(--ink);}
+.chip.red{background:var(--red);color:#fff;border-color:#7f1c05;}
+.chip.navy{background:#2a75bb;color:#fff;border-color:#a9c8f2;}
+h1,h2,p{margin:0;}
+h1.display{font-family:'Bangers','Fredoka',impact,sans-serif;font-weight:400;color:var(--royal);letter-spacing:2px;text-shadow:3px 3px 0 rgba(227,53,13,.45);text-transform:uppercase;text-wrap:balance;font-size:32px;}
+.script{font-family:'Caveat',cursive;color:#ff9ec6;}
+.muted{color:var(--soft);}
+.small{font-size:13.5px;}
+button{font:inherit;cursor:pointer;}
+button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
+.cta{display:block;width:100%;background:var(--cta);color:#fff;font-family:'Poppins',sans-serif;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;border:2px solid var(--ink);border-radius:8px;padding:14px;box-shadow:4px 4px 0 var(--cta-shadow),var(--shadow);margin-top:12px;}
+.cta:active{transform:translate(2px,2px);}
+.chipbtn{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;box-shadow:2px 2px 0 rgba(4,8,26,.85);}
+.tape{position:absolute;top:-12px;left:26px;width:92px;height:24px;z-index:3;transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,#e3350d 0 8px,#f7f9ff 8px 16px);
+  border-left:2px solid rgba(127,28,5,.6);border-right:2px solid rgba(127,28,5,.6);}
+
+header{text-align:center}header p{color:var(--soft);font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:2px}.row{display:flex;justify-content:space-between;align-items:center}.pill{margin-bottom:8px}.scene{position:relative;overflow:hidden;border:2px solid var(--ink);border-radius:12px;margin:10px 0}.scene img{display:block;width:100%;height:auto}.hit{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:45%;background:transparent;min-width:18px;min-height:18px}.hit:hover,.hit:focus-visible{outline:2px dashed #fff;background:#fff2}.hit:disabled{opacity:1}.hit:disabled:after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#225c43;border:2px solid white;color:white;border-radius:50%;font:bold 17px/24px sans-serif;width:24px;height:24px}.thought{padding:12px 16px;background:#f7f9ff;color:#202943;border-radius:10px;font-weight:600}[hidden]{display:none!important}.choices{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.choices button,.help{background:#293664;color:white;border:2px solid #afc3ed;border-radius:7px;padding:8px 12px;font:inherit;cursor:pointer}.help{font-size:14px;margin:5px 5px 8px 0}.scene{scroll-margin:8px}.hit:focus-visible{z-index:2;outline:3px solid #ffcb05}.scene img{image-rendering:pixelated}.card,.scene,.thought,.choices button{border-radius:2px}.choices button:hover{background:#394980}.hit{border-radius:12%}.row{margin-bottom:8px}#heading{font-size:20px;margin:8px 0}
+#poses{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;shape-rendering:crispEdges}.hit:disabled:after{display:none}.hit:disabled{background:transparent;outline:0}#poses g{opacity:0}#poses .released{opacity:1}#poses .release-grip{animation:uncurl .35s steps(3,end);transform-origin:114px 251px}@keyframes uncurl{from{transform:scaleX(.78)}to{transform:scaleX(1)}}@media(prefers-reduced-motion:reduce){#poses .release-grip{animation:none}}
+#stage{display:block;width:100%;height:auto;image-rendering:pixelated}.bubble{position:absolute;transform:translate(-50%,-100%);min-width:66px;min-height:44px;border:3px solid #15243c;background:#ffe173;color:#17283e;border-radius:16px 16px 16px 2px;box-shadow:3px 3px #17283e;font-weight:900;touch-action:manipulation}.bubble:active{background:white}.meter{height:9px;background:#111b35;margin:10px 0;border:1px solid #8999c4}.meter i{display:block;height:100%;background:#ffcb05}
+.wrap{max-width:950px}.card{border-radius:0;box-shadow:none;padding:clamp(12px,2vw,20px)}.scene{max-width:772px;margin:12px auto;border-radius:0}.thought{border-radius:0}.chip.navy{border-radius:0}.bubble{border-radius:50%;background:#193f50;color:#fff;border:2px solid #fff;box-shadow:2px 2px #16203b;font-size:13px}.meter{max-width:772px;margin:8px auto}
+#track{position:absolute;right:2%;top:8%;height:84%;width:clamp(25px,5%,40px);background:#242438;border:3px solid #fff0ce;box-shadow:3px 3px #38546f;overflow:hidden}#zone,#marker{position:absolute;left:0;width:100%;transform:translateY(50%)}#zone{background:#488b79;border-block:3px solid #aee5ae;height:32%}#marker{height:6px;background:#ffc75c;border:1px solid #493041}#hold{touch-action:none;user-select:none}#hold[aria-pressed=true]{background:#397e80}.signal-label{position:absolute;transform:translate(-50%,-110%);background:#243348;color:#fff0ce;padding:2px 7px;font-size:13px;font-weight:bold;pointer-events:none}
+</style><main class="wrap"><header><p>Scenario 3 · Signal Scan</p><h1 class="display">Homework Frustration</h1></header><section class="card"><span class="pill">At home</span><p>Three tries at the same maths question. From the doorway comes a question. “Have you finished yet?” Maya grips her pencil harder.</p></section>
+<section class="card"><div class="row"><span class="chip navy">Signal Scan</span><strong id="count"></strong></div><h2 id="heading"></h2><p id="prompt">Hold the button or Space to raise the green zone. Release to let it fall. Keep the gold marker inside to fill the meter.</p>
+<div class="scene"><canvas id="stage" width="192" height="128" role="img" aria-label="Pixel-art Maya writing at her desk"></canvas><span id="signal" class="signal-label"></span><div id="track" aria-hidden="true"><i id="zone"></i><i id="marker"></i></div></div><div class="meter" id="meter" role="progressbar" aria-label="Tension released" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div><button class="cta" id="hold" aria-pressed="false">Hold to raise</button><div id="note" class="thought" role="status"></div><button class="cta" id="again" hidden>Play again</button></section></main>
+<script>
+const el=id=>document.getElementById(id);
+const ctx=el('stage').getContext('2d');
+
+const rounds=[
+ ['Pencil hand',48,75,'Her fingers squeeze the pencil.','Maya opens her fingers and rests the pencil on the page.'],
+ ['Shoulders',77,57,'Her shoulders lift towards her ears.','Maya lets her shoulders settle.'],
+ ['Jaw',64,43,'Her teeth press together.','Maya lets her teeth come apart.']
+];
+let phase=0, held=false, active=false, position=.24, velocity=0, elapsed=0, progress=0;
+const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
+function press(value){
+ held=value;
+ if(value&&phase<3)active=true;
+ el('hold').setAttribute('aria-pressed',String(value));
+}
+function display(target){
+ el('zone').style.bottom=position*100+'%';
+ el('marker').style.bottom=target*100+'%';
+ el('fill').style.width=progress*100+'%';
+ el('meter').setAttribute('aria-valuenow',String(Math.round(progress*100)));
+}
+function setup(){
+ const done=phase===rounds.length;
+ active=false;press(false);elapsed=0;velocity=0;position=.24;progress=done?1:0;
+ display(.45);
+ el('count').textContent=phase+' / 3';el('heading').textContent=done?'Maya takes a pause.':'Release the tension';
+ for(const id of ['hold','track','signal','prompt'])el(id).hidden=done;
+ el('again').hidden=!done;
+ if(done)return;
+ const [name,x,y]=rounds[phase];
+ el('signal').textContent=name;el('signal').style.left=x+'%';el('signal').style.top=y+'%';
+}
+function advance(dt){
+ if(!active||phase===3)return;
+ elapsed+=dt;
+ velocity=clamp(velocity+(held?1.55:-1.15)*dt,-.7,.7);
+ position=clamp(position+velocity*dt,.16,.84);
+ if(position===.16||position===.84)velocity=0;
+ const target=.49+.24*Math.sin(elapsed*(.88+phase*.13))+.11*Math.sin(elapsed*1.91);
+ progress=clamp(progress+(Math.abs(target-position)<=.16?.32:-.14)*dt,0,1);
+ display(target);
+ if(progress===1){
+ const feedback=rounds[phase++][4];setup();
+ el('note').textContent=feedback+' '+(phase<3?rounds[phase][3]:'“I can ask for a minute before I try again.”');
+ if(phase===3)el('again').focus();
+ }
+}
+const hold=el('hold');
+hold.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();hold.focus();hold.setPointerCapture(e.pointerId);press(true);};
+hold.onlostpointercapture=hold.onpointerup=hold.onpointercancel=()=>press(false);
+const controlKey=e=>e.code==='Space'||(e.code==='Enter'&&e.target===hold);
+window.addEventListener('keydown',e=>{if(phase<3&&controlKey(e)){e.preventDefault();if(!e.repeat)press(true);}});
+window.addEventListener('keyup',e=>{if(controlKey(e))press(false);});
+function pause(){press(false);active=false;}
+window.addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
+el('again').onclick=()=>{phase=0;setup();el('note').textContent=rounds[0][3];hold.focus();};const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+function block(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h);}
+const c={wall:'#f2ca9b',light:'#ffe5bc',trim:'#ce997e',teal:'#397e80',dark:'#242438',hair:'#493041',shine:'#7d465c',skin:'#edac80',shade:'#cd8c6c',blue:'#537ea6',navy:'#38546f',cream:'#fff0ce',wood:'#a96143',gold:'#efa951'};
+function shape(col,rows){
+ // Each horizontal run is expressed in whole sprite pixels.
+ for(const [x,y,w,h] of rows)block(x,y,w,h,col);
+}
+function room(){
+ block(0,0,192,128,c.wall);block(0,0,192,3,c.light);
+ block(0,80,192,4,c.trim);block(0,84,192,19,c.teal);block(0,101,192,3,c.navy);
+ block(0,104,192,24,'#ceb2a6');
+ shape('#947f82',[[0,116,192,1],[32,104,1,12],[102,104,1,12],[65,117,1,11],[163,117,1,11]]);
+ block(7,13,41,87,c.trim);block(9,15,37,85,c.dark);block(11,17,33,80,'#a29382');
+ // Family member in the doorway.
+ shape(c.hair,[[20,36,9,3],[18,39,13,11]]);block(21,40,8,9,c.skin);
+ shape(c.teal,[[20,50,10,2],[17,52,16,17]]);block(19,69,12,14,c.navy);
+ shape(c.dark,[[19,82,4,14],[27,82,4,14]]);
+ block(57,10,37,29,c.trim);block(59,9,34,28,c.navy);block(61,11,30,24,'#a9deda');
+ shape('#669979',[[61,28,30,7],[64,25,9,4],[76,22,10,8],[85,24,6,7]]);block(75,11,2,24,c.cream);
+}
+function maya(beat){
+ const lift=phase<2?(reduced.matches?2:2+Math.floor(beat/3)%2):0;
+ const write=phase===0&&!reduced.matches?beat%2:0;
+ // Side-profile silhouette, stepped hairline and single-pixel facial features.
+ shape(c.hair,[[129,12,16,3],[123,15,26,3],[119,18,35,4],[116,22,40,13],[117,35,38,6],[121,41,31,5],[139,46,10,4]]);
+ shape(c.shine,[[124,18,10,2],[130,16,9,2],[144,21,3,3]]);
+ shape(c.skin,[[125,24,16,3],[121,27,23,6],[119,33,25,4],[116,37,27,3],[120,40,21,5],[123,45,14,4],[132,48,8,7]]);
+ block(124,31,5,1,c.hair);block(125,32,2,2,c.dark);
+ block(120,42,phase<3?5:3,1,c.hair);if(phase===3)block(123,41,2,1,c.shade);
+ block(142,38,2,3,c.gold);
+ block(129,53,15,26,c.cream);
+ shape(c.navy,[[127,52-lift,6,28+lift],[143,52-lift,8,30+lift],[149,56-lift,7,26+lift]]);
+ shape(c.blue,[[123,55-lift,7,27+lift],[144,54-lift,7,28+lift],[150,59-lift,5,21+lift]]);
+ // A bent arm leads continuously from shoulder to writing hand.
+ shape(c.navy,[[119,61-lift,7,17+lift],[115,69,8,10],[109,74,12,6],[99,77,16,5]]);
+ shape(c.blue,[[119,62-lift,5,12+lift],[114,71,7,6],[106,75,10,5],[99,77,8,4]]);
+ block(148,79,8,5,c.skin);
+ block(0,86,192,4,c.gold);block(0,90,192,7,c.wood);block(0,97,192,3,c.dark);
+ shape(c.hair,[[9,100,4,23],[179,100,4,23]]);
+ shape(c.cream,[[60,82,21,2],[58,84,47,2],[55,86,52,3],[52,89,58,2],[84,81,18,2]]);
+ block(81,84,1,6,c.trim);
+ shape(c.trim,[[63,85,8,1],[61,88,10,1],[86,85,7,1],[85,88,8,1]]);
+ if(phase===0){
+ for(let n=0;n<14;n++)block(87+Math.floor(n/3)+write,70+n,2,2,n<2?c.shine:c.gold);
+ block(92+write,84,1,2,c.dark);
+ shape(c.skin,[[93+write,75,7,2],[90+write,77,10,5],[92+write,82,6,1]]);
+ block(90+write,79,4,1,c.shade);
+ }else{
+ shape(c.skin,[[95,77,6,4],[92,79,7,3],[88,80,7,1],[88,82,8,1],[90,84,7,1]]);
+ block(95,87,14,1,c.gold);block(94,87,1,1,c.dark);block(108,87,2,1,c.shine);
+ }
+}
+let previous=0,lastBeat=-1,lastPhase=-1;
+function frame(now){
+ advance(Math.min(.05,(now-previous)/1000));previous=now;
+ const beat=Math.floor(now/240);
+ if(beat!==lastBeat||phase!==lastPhase){room();maya(beat);lastBeat=beat;lastPhase=phase;}
+ requestAnimationFrame(frame);
+}
+ctx.imageSmoothingEnabled=false;setup();el('note').textContent=rounds[0][3];requestAnimationFrame(frame);
+</script></html>
