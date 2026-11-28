@@ -21,35 +21,36 @@
 -->
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bangers&family=Special+Elite&family=Caveat:wght@500;700&family=Poppins:wght@600;700;800&display=swap">
 <style>
-/* ============ DESIGN TOKENS — Beat Modules "exercise-book paper" ============ */
-/* layout: dark app frame + one cream graph-paper sheet, doodle cards stacked */
+/* ============ DESIGN TOKENS — Pokémon GO tones (per pokemongo.com) ============ */
+/* layout: night-indigo frame + deep-indigo graph sheet, sticker cards stacked */
 :root{
-  --frame:#0f1729;              /* app frame navy (pupil app bg)            */
-  --paper:#f7f5ec;              /* exercise-book sheet                      */
-  --paper-2:#fffdf6;            /* card surface                             */
-  --grid:rgba(43,84,190,.14);   /* graph-paper grid line                    */
-  --margin-line:rgba(233,64,129,.30);
-  --ink:#1c2451;                /* borders + strong text (blue-black)       */
-  --soft:#5d6483;               /* muted text                               */
-  --royal:#2438c9;              /* display blue                             */
-  --cta:#0abf85;                /* primary green button                     */
-  --cta-shadow:#078f5e;
-  --gold:#ffd700;               /* pts pill (verified from live app)        */
-  --gold-2:#e3b400;             /* secondary gold action                    */
-  --pink:#ff4fa3;               /* washi tape                               */
-  --magenta:#f0417f;            /* doodle border of the active card         */
-  --red:#d94f4e;                /* section chip / hot zone                  */
-  --warm:#f4e492;               /* sticky note                              */
-  --warm-2:#f7eb9f;
-  --warm-ink:#8a6d00;
-  --calm:#159f8c;               /* breathing teal                           */
-  --amber:#eab94d;              /* rising tension                           */
-  --alert:#e2574c;              /* hot tension                              */
-  --scene:#121a30;              /* scene panel navy                         */
-  --scene-2:#1b2743;
-  --shadow:4px 4px 0 rgba(28,36,81,1);
-  --shadow-soft:3px 3px 0 rgba(0,0,0,.18);
-  color-scheme:light;
+  --frame:#0b1330;              /* night-sky navy app frame                 */
+  --paper:#131c4a;              /* sheet — deep indigo graph paper          */
+  --paper-2:#1b2557;            /* card surface                             */
+  --grid:rgba(74,120,220,.16);  /* Poké-blue grid line                      */
+  --margin-line:rgba(255,203,5,.32);
+  --ink:#e9eeff;                /* strokes + strong text (starlight)        */
+  --soft:#a8b6ea;               /* muted text                               */
+  --royal:#ffcb05;              /* display — Pokémon logo yellow            */
+  --bubble:#f7f9ff;             /* light speech bubble on the dark scene    */
+  --cta:#e3350d;                /* Poké Ball red                            */
+  --cta-shadow:#7f1c05;
+  --gold:#ffcb05;               /* pts pill — poké-coin gold                */
+  --gold-2:#f6a800;
+  --pink:#ff9ec6;               /* handwritten accent                       */
+  --magenta:#ffcb05;            /* active-card doodle border — yellow       */
+  --red:#e3350d;                /* section chip / hot zone                  */
+  --warm:#ffcb05;               /* skill icon chip — Pikachu yellow         */
+  --warm-2:#ffd54f;
+  --warm-ink:#6b4d00;
+  --calm:#4caf6d;               /* breathing fill — grass green             */
+  --amber:#f6d743;              /* rising tension                           */
+  --alert:#e3350d;              /* hot tension                              */
+  --scene:#0d1430;              /* scene panel                              */
+  --scene-2:#182251;
+  --shadow:4px 4px 0 rgba(4,8,26,.9);
+  --shadow-soft:3px 3px 0 rgba(0,0,0,.5);
+  color-scheme:dark;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;padding:0;}
@@ -83,9 +84,9 @@ body{
 
 /* ---- app bar mock (parody of pupil dashboard top bar) ---- */
 .appbar{max-width:620px;margin:0 auto 12px;display:flex;align-items:center;gap:10px;}
-.appbar .you{flex:1;display:flex;align-items:center;gap:8px;background:#f6c700;border:2.5px solid #101418;
+.appbar .you{flex:1;display:flex;align-items:center;gap:8px;background:#e3350d;border:2.5px solid #3d0c02;
   border-radius:8px;padding:6px 10px;box-shadow:3px 3px 0 rgba(0,0,0,.4);}
-.appbar .you b{font-family:'Poppins',sans-serif;font-size:13px;letter-spacing:.4px;color:#101418;}
+.appbar .you b{font-family:'Poppins',sans-serif;font-size:13px;letter-spacing:.4px;color:#fff;}
 .appbar .pill{flex:none;}
 
 /* ---- shared bits ---- */
@@ -100,10 +101,10 @@ body{
   text-transform:uppercase;border-radius:4px;padding:4px 9px;display:inline-block;
   border:2px solid var(--ink);
 }
-.chip.red{background:var(--red);color:#fff;border-color:#7e2625;}
+.chip.red{background:var(--red);color:#fff;border-color:#7f1c05;}
 .chip.warm{background:var(--warm);color:var(--warm-ink);}
-.chip.pink{background:var(--pink);color:#fff;border-color:#8f1f57;}
-.chip.navy{background:#223064;color:#fff;border-color:var(--ink);}
+.chip.pink{background:var(--gold);color:#23262e;border-color:#5c4a00;}
+.chip.navy{background:#2a75bb;color:#fff;border-color:#a9c8f2;}
 .card{
   background:var(--paper-2);border:2px solid var(--ink);border-radius:12px;
   box-shadow:var(--shadow); padding:16px; position:relative;
@@ -111,12 +112,12 @@ body{
 .card.live{outline:2px dashed var(--magenta);outline-offset:5px;}
 .sticker{position:absolute;top:-11px;right:14px;transform:rotate(3deg);z-index:3;}
 .tape{position:absolute;top:-12px;left:26px;width:92px;height:24px;z-index:3;transform:rotate(-4deg);
-  background:repeating-linear-gradient(45deg,rgba(255,79,163,.85) 0 8px,rgba(255,138,193,.85) 8px 16px);
-  border-left:2px solid rgba(143,31,87,.5);border-right:2px solid rgba(143,31,87,.5);}
+  background:repeating-linear-gradient(45deg,#e3350d 0 8px,#f7f9ff 8px 16px);
+  border-left:2px solid rgba(127,28,5,.6);border-right:2px solid rgba(127,28,5,.6);}
 h1,h2,p{margin:0;}
 h1.display{
   font-family:'Bangers','Fredoka',impact,sans-serif;font-weight:400;
-  color:var(--royal);letter-spacing:2px;text-shadow:3px 3px 0 rgba(240,65,127,.35);
+  color:var(--royal);letter-spacing:2px;text-shadow:3px 3px 0 rgba(227,53,13,.45);
   text-transform:uppercase;text-wrap:balance;
 }
 h2{font-size:19px;font-weight:600;line-height:1.2;}
@@ -137,7 +138,7 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
   background:var(--paper-2);color:var(--ink);border:2px solid var(--ink);border-radius:999px;
   padding:7px 13px;font-size:13px;font-weight:600;box-shadow:2px 2px 0 rgba(28,36,81,.8);
 }
-.chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper);}
+.chipbtn[aria-pressed="true"]{background:var(--cta);color:#fff;}
 .chipbtn:active{transform:translate(1px,1px);}
 
 /* ============ 1 · SCENE (visual stimuli) ============ */
@@ -145,7 +146,7 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
   position:relative;aspect-ratio:16/10;border:2px solid var(--ink);border-radius:12px;
   overflow:hidden;background:
     radial-gradient(circle at 20% 15%, rgba(255,255,255,.06), transparent 42%),
-    radial-gradient(circle at 82% 88%, rgba(37,56,201,.16), transparent 38%),
+    radial-gradient(circle at 82% 88%, rgba(227,53,13,.18), transparent 38%),
     linear-gradient(180deg,var(--scene-2),var(--scene));
   box-shadow:inset 0 0 0 6px rgba(255,255,255,.03);
 }
@@ -169,12 +170,12 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 .bubble{
   position:absolute;z-index:5;left:50%;top:16%;transform:translateX(-50%);
-  background:var(--paper-2);border:2px solid var(--ink);border-radius:14px;
+  background:var(--bubble);color:#151b3f;border:2px solid #151b3f;border-radius:14px;
   padding:9px 14px;font-weight:600;font-size:16.5px;max-width:78%;text-align:center;
   box-shadow:3px 3px 0 rgba(0,0,0,.55);
 }
 .bubble::after{content:"";position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);
-  border:6px solid transparent;border-top-color:var(--ink);}
+  border:6px solid transparent;border-top-color:#151b3f;}
 .bubble.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1);}
 @keyframes pop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
 /* gentle scene shake on a stressful event */
@@ -185,7 +186,7 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
   margin-top:10px;background:var(--paper-2);border:2px solid var(--ink);border-radius:10px;
   padding:10px 12px;font-size:16px;min-height:64px;box-shadow:var(--shadow);
 }
-.caption .t{font-family:'Special Elite',cursive;font-size:12px;color:var(--warm-ink);
+.caption .t{font-family:'Special Elite',cursive;font-size:12px;color:#f6d743;
   letter-spacing:.6px;display:block;margin-bottom:2px;}
 
 /* ============ 2 · TENSION BAR ============ */
@@ -194,13 +195,13 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
 .face.pulse{animation:facepulse .6s;}
 @keyframes facepulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
 .meter{flex:1;position:relative;height:26px;border:2px solid var(--ink);border-radius:10px;
-  background:#efe9d8;overflow:hidden;}
+  background:#0c1233;overflow:hidden;}
 .meter .fill{position:absolute;inset:0 auto 0 0;width:4%;border-radius:0;
   background:var(--calm);transition:width .3s, background-color .4s;}
 .meter .fill.rising{background:var(--amber);}
 .meter .fill.hot{background:var(--alert);animation:hotglow .9s infinite;}
 @keyframes hotglow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
-.meter .tick{position:absolute;top:0;bottom:0;width:2px;background:rgba(28,36,81,.35);}
+.meter .tick{position:absolute;top:0;bottom:0;width:2px;background:rgba(233,238,255,.4);}
 .meter .tick.t40{left:40%;} .meter .tick.t75{left:75%;}
 .tval{flex:none;font-family:'Poppins',sans-serif;font-weight:800;font-size:14px;min-width:46px;text-align:right;
   font-variant-numeric:tabular-nums;}
@@ -211,16 +212,16 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
 .ringwrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0 4px;}
 .ring{
   position:relative;width:200px;height:200px;border-radius:50%;
-  background:#e8e2cf;border:2.5px solid var(--ink);box-shadow:var(--shadow);
+  background:#101a44;border:2.5px solid var(--ink);box-shadow:var(--shadow);
   display:flex;align-items:center;justify-content:center;overflow:hidden;
   touch-action:none;cursor:pointer;
 }
-.ring .fill{position:absolute;left:0;bottom:0;width:100%;height:0%;background:rgba(21,159,140,.4);}
+.ring .fill{position:absolute;left:0;bottom:0;width:100%;height:0%;background:rgba(64,130,230,.5);}
 .ring .wave{position:absolute;left:0;right:0;bottom:-6px;height:12px;border-radius:50% 50% 0 0;
-  background:rgba(21,159,140,.28);transform:translateY(8px);}
+  background:rgba(64,130,230,.35);transform:translateY(8px);}
 .ring .phase{z-index:2;font-size:21px;font-weight:700;color:var(--ink);}
 .ring.flash{animation:ringflash .4s;}
-@keyframes ringflash{50%{box-shadow:0 0 0 8px rgba(21,159,140,.28), var(--shadow);}}
+@keyframes ringflash{50%{box-shadow:0 0 0 8px rgba(64,130,230,.35), var(--shadow);}}
 .holdhint{min-height:24px;font-size:15.5px;text-align:center;color:var(--soft);font-weight:500;}
 .bank{display:flex;gap:7px;}
 .bank .coin{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:transparent;}
@@ -234,7 +235,7 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
   padding:8px;flex:none;}
 .skill b{display:block;font-size:15px;}
 .skill span{font-size:13.5px;color:var(--soft);}
-.notes{display:none;margin-top:12px;border-top:2px dashed rgba(28,36,81,.3);padding-top:10px;}
+.notes{display:none;margin-top:12px;border-top:2px dashed rgba(233,238,255,.35);padding-top:10px;}
 .notes.open{display:block;}
 .notes li{margin-bottom:6px;font-size:14px;}
 footer{margin-top:20px;text-align:center;font-family:'Caveat',cursive;font-size:17px;color:var(--soft);}
@@ -249,7 +250,7 @@ footer{margin-top:20px;text-align:center;font-family:'Caveat',cursive;font-size:
 /* accessibility + reduced motion */
 body.reducedmotion .floaty, body.reducedmotion .meter .fill.hot, body.reducedmotion .face.pulse,
 body.reducedmotion .bubble.pop, body.reducedmotion .tremor, body.reducedmotion .ring.flash{animation:none !important;}
-body.highcontrast{--paper:#f2f1ea;--paper-2:#ffffff;--ink:#14203c;--soft:#3d4363;--grid:rgba(43,84,190,.22);}
+body.highcontrast{--paper:#080d22;--paper-2:#0d1330;--ink:#ffffff;--soft:#dfe6ff;--grid:rgba(255,255,255,.3);}
 @media (prefers-reduced-motion: reduce){
   .floaty,.meter .fill.hot,.face.pulse,.bubble.pop,.tremor,.ring.flash{animation:none !important;}
 }
@@ -302,7 +303,7 @@ body.highcontrast{--paper:#f2f1ea;--paper-2:#ffffff;--ink:#14203c;--soft:#3d4363
       </div>
 
       <!-- TENSION BAR card-in-card -->
-      <div style="margin-top:14px;border-top:2px dashed rgba(28,36,81,.25);padding-top:12px;">
+      <div style="margin-top:14px;border-top:2px dashed rgba(233,238,255,.3);padding-top:12px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <span class="chip red">Tension bar</span>
           <span class="small muted">stressful events push it up · breathing pulls it down</span>

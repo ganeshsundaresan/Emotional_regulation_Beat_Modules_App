@@ -12,7 +12,8 @@ Open `index.html` — double-click it, or:
 
 `act1.html` is the standalone Act 1 module for the Beat Modules learn
 dashboard (visual stimuli scene + tension bar + press-and-hold breathing
-ring, styled like the dashboard's exercise-book paper). Same rules:
+ring, skinned in Pokémon GO tones — pokemongo.com palette: Poké-Ball red,
+poké-coin gold, Poké blue on night-indigo). Same rules:
 open it directly, or iframe it from a hosted link.
 
 Everything is in one file. Fonts are system fonts, sounds are synthesized (WebAudio),
