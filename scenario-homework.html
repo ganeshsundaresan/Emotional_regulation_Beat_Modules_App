@@ -264,7 +264,7 @@ footer{text-align:center;font-family:'Caveat',cursive;font-size:17px;color:var(-
       <span class="chip navy">Skill learned: Recognising body signals 🫀</span>
       <span class="chip gold" id="badge" style="background:var(--gold);color:#23262e;border-color:#5c4a00;">🏅 SIGNAL READER</span>
     </div>
-    <button class="cta" id="btn-next" hidden>NEXT · SCENARIO 4 — LUNCH & PRIYA →</button>
+    <p class="pill" id="daypill" hidden style="margin-top:12px;background:var(--calm);color:#0f3320;border-color:#0f3320;">🏁 DAY 1 COMPLETE · skills learned: slow breathing · grounding · signal recognition · more scenes coming</p>
     <button class="cta" id="btn-again" style="margin-top:8px;">↻ Play it again</button>
   </section>
 
@@ -440,15 +440,8 @@ function showEnd(){
   $('end-pts').textContent='+'+(S.score+120)+' PTS ✦';
   $('end-tension').textContent='Tension now: '+Math.round(S.t)+'%';
   $('endcard').hidden=false;
-  $('btn-next').hidden=false;
+  $('daypill').hidden=false;
   $('endcard').scrollIntoView({behavior:'smooth'});
-  clearInterval(S.navT);S.navLeft=5;
-  $('btn-next').textContent='NEXT · SCENARIO 4 — LUNCH & PRIYA IN 5…';
-  S.navT=setInterval(function(){
-    S.navLeft--;
-    if(S.navLeft<=0){clearInterval(S.navT);location.href='scenario-canteen.html#passed';}
-    else $('btn-next').textContent='NEXT · SCENARIO 4 — LUNCH & PRIYA IN '+S.navLeft+'…';
-  },1000);
 }
 function beathack(){
   S.started=true;
@@ -480,7 +473,7 @@ setup();hud();
 $('btn-again').addEventListener('click',function(){
   clearInterval(S.navT);S.pit=false;$('pitov').hidden=true;
   phase=0;phaseDone=0;setup();
-  $('endcard').hidden=true;$('btn-next').hidden=true;$('btn-start').hidden=false;
+  $('endcard').hidden=true;$('daypill').hidden=true;$('btn-start').hidden=false;
   $('note').textContent='';$('score').textContent='⭐ 0 PTS';S.score=0;
   $('hold').hidden=false;
   story('b0');
