@@ -40,7 +40,34 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
 header{text-align:center}header p{color:var(--soft);font-size:12px;font-weight:bold;text-transform:uppercase;letter-spacing:2px}.row{display:flex;justify-content:space-between;align-items:center}.pill{margin-bottom:8px}.scene{position:relative;overflow:hidden;border:2px solid var(--ink);border-radius:12px;margin:10px 0}.scene img{display:block;width:100%;height:auto}.hit{position:absolute;transform:translate(-50%,-50%);border:0;border-radius:45%;background:transparent;min-width:18px;min-height:18px}.hit:hover,.hit:focus-visible{outline:2px dashed #fff;background:#fff2}.hit:disabled{opacity:1}.hit:disabled:after{content:'✓';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:#225c43;border:2px solid white;color:white;border-radius:50%;font:bold 17px/24px sans-serif;width:24px;height:24px}.thought{padding:12px 16px;background:#f7f9ff;color:#202943;border-radius:10px;font-weight:600}[hidden]{display:none!important}.choices{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.choices button,.help{background:#293664;color:white;border:2px solid #afc3ed;border-radius:7px;padding:8px 12px;font:inherit;cursor:pointer}.help{font-size:14px;margin:5px 5px 8px 0}.scene{scroll-margin:8px}.hit:focus-visible{z-index:2;outline:3px solid #ffcb05}.card,.pill,.chip,.scene,.thought,.cta,.hit,.hit:disabled:after{border-radius:0;box-shadow:none}
 h1.display{text-shadow:none;font-family:Consolas,monospace;font-weight:900}
 .scene{border:0;outline:2px solid var(--ink);margin:12px auto;width:min(100%,192px)}
-.scene img{image-rendering:pixelated}</style><main class="wrap"><header><p>Scenario 2 · Grounding</p><h1 class="display">The Crowded Corridor</h1></header>
+.scene img{image-rendering:pixelated}
+/* shared components - classroom parity */
+.hud{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:640px;width:100%;}
+.hud .face{font-size:26px;flex:none;}
+.hud .tmeter{flex:1;min-width:0;height:42px;border-radius:999px;border:2.5px solid var(--ink);overflow:hidden;position:relative;box-shadow:var(--shadow);background:linear-gradient(90deg,#3fae4a 0 10%,#6cc24a 10% 20%,#a5d25a 20% 30%,#f2e04a 30% 40%,#f2b33d 40% 50%,#f2953d 50% 60%,#f07325 60% 70%,#ee4f22 70% 80%,#d92b1f 80% 90%,#a01212 90% 100%);}
+.hud .tmeter .rest{position:absolute;right:0;top:0;bottom:0;border-radius:inherit;background:#b9bcc4;transition:width .5s;}
+.hud .tmeter .notch{position:absolute;top:-3px;bottom:-3px;left:55%;width:5px;background:#fff;border:1.5px solid rgba(0,0,0,.45);border-radius:3px;transition:left .5s;}
+.hud .tcol{flex:none;text-align:right;}
+.hud .tval{font-family:'Poppins',sans-serif;font-weight:800;font-size:15px;display:block;}
+.hud .tlab{font-family:'Poppins',sans-serif;font-size:9px;font-weight:800;letter-spacing:.6px;color:var(--soft);text-transform:uppercase;}
+.quests{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px;}
+.quests .q{font-family:'Poppins',sans-serif;font-size:10px;font-weight:800;letter-spacing:.5px;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;background:rgba(233,238,255,.08);color:var(--soft);}
+.quests .q.on{background:var(--calm);border-color:#0f3320;color:#0f3320;}
+.statsrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+.stars{font-size:34px;letter-spacing:6px;}
+.storybar{max-width:840px;margin:0 auto 12px;border:2px solid #e2dcc8;border-radius:10px;padding:9px 12px;font-family:Fredoka,system-ui,sans-serif;font-size:14.5px;background:#0f1729;color:#e9eeff;line-height:1.45;}
+.storybar b{color:#ffcb05;font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:2px;}
+@keyframes trem{0%,100%{transform:translate(0,0)}25%{transform:translate(-6px,2px)}50%{transform:translate(5px,-2px)}75%{transform:translate(-3px,1px)}}
+body.tremor{animation:trem .5s;}
+body.reducedmotion .found{transform:none;}
+.found{position:absolute;z-index:9;display:flex;gap:10px;align-items:center;background:#f7f9ff;color:#151b3f;border:2.5px solid #151b3f;border-radius:12px;padding:8px 10px;box-shadow:4px 4px 0 rgba(0,0,0,.5);transform:rotate(-2deg);max-width:240px;}
+.found img{height:84px;width:auto;display:block;}
+.found .fl{font-size:13.5px;line-height:1.3;}
+.found .fl b{display:block;font-size:13px;}
+.linky{display:inline-block;margin-top:10px;font-weight:700;text-decoration:none;border:2px solid currentColor;border-radius:999px;padding:7px 14px;}
+</style><main class="wrap">
+<div class="storybar" role="status" aria-live="polite"><b>Story</b><span id="storyx"></span></div>
+<header><p>Scenario 2 · Grounding</p><h1 class="display">The Crowded Corridor</h1></header>
 <section class="card"><span class="pill">5-Point Focus</span><p>The bell rings. Pupils squeeze past and someone bumps Maya’s bag. She steps to the side. The corridor feels like too much all at once.</p><p class="small muted" style="margin-top:8px">Finding one detail at a time gives Maya somewhere to put her attention, even while the corridor stays busy.</p></section>
 <section class="card"><div class="row"><span class="chip navy" id="badge"></span><strong id="count"></strong></div><h2 id="heading" style="margin-top:10px" tabindex="-1"></h2><p id="prompt" style="margin-bottom:10px"></p>
 <div class="scene"><img alt="Maya pauses near the blue lockers. Two pupils pass the window. An orange, flowers and a notebook sit on a wooden bench." src="data:image/png;base64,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"><div id="objects" role="group" aria-labelledby="heading"></div></div><div class="thought" id="note" role="status"></div><button class="cta" id="next" hidden></button></section></main><script>
@@ -81,6 +108,7 @@ function draw(message){
  b.onclick=()=>{
  if(noticed.has(key)||noticed.size>=goal)return;
  noticed.add(key);draw('Maya: “'+detail+'”');
+ window.__corrTap&&window.__corrTap(key);
  if(noticed.size===goal)el('next').focus();
  };
  el('objects').append(b);
@@ -88,6 +116,7 @@ function draw(message){
 }
 el('next').onclick=()=>{
  round++;noticed.clear();
+ window.__corrRound&&window.__corrRound(round);
  if(round===5){
  el('objects').replaceChildren();el('count').textContent='15 / 15';
  el('badge').textContent='Skill learned · Grounding';
@@ -109,4 +138,100 @@ function sizeScene(){
 }
 sizeScene();
 new ResizeObserver(sizeScene).observe(card);
-window.addEventListener('resize',sizeScene);</script></html>
+window.addEventListener('resize',sizeScene);</script>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+var S={soundOn:true,t:(location.hash.indexOf("passed")>-1?62:46),score:0};
+function tone(f,d,v,t){if(!S.soundOn)return;try{S.ac=S.ac||new (window.AudioContext||window.webkitAudioContext)();var o=S.ac.createOscillator(),g=S.ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(v||0.07,S.ac.currentTime);g.gain.exponentialRampToValueAtTime(0.0001,S.ac.currentTime+d);o.connect(g);g.connect(S.ac.destination);o.start();o.stop(S.ac.currentTime+d);}catch(e){}}
+function soft(){tone(392,.15,.05);}
+function chime(){tone(523,.12,.06);setTimeout(function(){tone(784,.22,.06);},110);}
+function story(t2){var x=$("storyx");if(x)x.textContent=t2;}
+function quest(id){var e=$(id);if(e)e.classList.add("on");}
+var continuing=location.hash.indexOf("passed")>-1;
+story(continuing
+ ?"Maya’s first sentence is still in the air — and the bell goes. The corridor swallows everyone at once; she steps to the side and looks for steady ground."
+ :"The bell goes. The corridor swallows everyone at once. Maya steps to the side and looks for steady ground.");
+var intro=document.querySelectorAll("main section.card")[0];
+var card=document.createElement("section");card.className="card";
+card.innerHTML='<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">'
+ +'<div class="statsrow"><span class="pill" id="cscore">⭐ 0 PTS</span></div>'
+ +'<div style="display:flex;gap:8px;flex-wrap:wrap;">'
+ +'<button class="chipbtn" id="ct-sound" aria-pressed="true">🔊 Sound</button>'
+ +'<button class="chipbtn" id="ct-motion" aria-pressed="false">🌀 Reduced motion</button></div></div>'
+ +'<div class="hud"><span class="face" id="cface" aria-hidden="true">😟</span>'
+ +'<span class="tmeter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+S.t+'" aria-label="Tension level">'
+ +'<span class="rest" id="crest"></span><span class="notch" id="cnotch"></span></span>'
+ +'<span class="tcol"><span class="tval" id="ctval">'+S.t+'%</span><span class="tlab">tension</span></span></div>'
+ +'<div class="quests" aria-label="quest progress">'
+ +'<span class="q" id="cq1">1 · BELL &amp; BUMP 💥</span>'
+ +'<span class="q" id="cq2">2 · SEE 5 👀</span>'
+ +'<span class="q" id="cq3">3 · FEEL-SOUND-SCENT ✋</span>'
+ +'<span class="q" id="cq4">4 · ONE BREATH 🫁</span></div>';
+intro.insertAdjacentElement("afterend",card);
+function hud(){
+ S.t=clamp(S.t,0,100);
+ $("crest").style.width=(100-S.t)+"%";
+ $("cnotch").style.left="calc("+S.t+"% - 3px)";
+ $("cface").textContent=S.t<40?"🙂":(S.t<75?"😟":"😰");
+ $("ctval").textContent=Math.round(S.t)+"%";
+ var m=document.querySelector(".hud .tmeter");if(m)m.setAttribute("aria-valuenow",Math.round(S.t));
+}
+hud();
+$("ct-sound").addEventListener("click",function(){S.soundOn=!S.soundOn;this.setAttribute("aria-pressed",String(S.soundOn));if(S.soundOn)soft();});
+$("ct-motion").addEventListener("click",function(){this.setAttribute("aria-pressed",String(document.body.classList.toggle("reducedmotion")));});
+setTimeout(function(){
+ document.body.classList.add("tremor");
+ setTimeout(function(){document.body.classList.remove("tremor");},540);
+ tone(196,.16,.05,"square");
+ S.t=clamp(S.t+20,0,100);hud();
+ story("…bump. Someone catches Maya’s bag — oof. She steps to the side and lets the crowd pass, then looks for steady ground.");
+ quest("cq1");
+},1400);
+var ART={
+ lockers:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAADICAYAAAAePETBAAAEvklEQVR4Xu3dPYtbRxSHce0ncBoXm2YdcAIBJy7SpDJpHNK4siFlSO9ucZkqpdkufUgZcCo3wW6MqzQu/AKBxBBv4y3c2J9gw7noDKPRGWnu6s7Vv3h+hTR6WVjm0VnpCqQ9WLQ7TytcxEFabbDpTisBbp08T2uM9/D4elovhXsfXTmEKAO8e3WW1hjv8rXDtDZZoJUGZZBzD0GAvjzQMkzqkAcZYhBiXhYmj+JBiLFHeZQU5Osf/1z7le7c+2rx4P6zdBm7q+3pX79+Z2dDEKZDgE/JECSaDszPpoQgQggihiBimoMsXwFgRy37vDGIh/jtwaPlNdjFD3e+Hc437Xc1iN3oIV78/c/yWuziy88/G84tTG3PwyAegxB9WJgoShiEGPOIoqwFKWPYDzEl08r3tIwSBjn++ZdhjXmc/HQ3DlJOB+aRT8laEKZjP3xKCCJiVBAbKUwnekoYFcTujOnU9pgge7JzEPRHEDEEEUMQMQQRQxAxBBEzKghH6tPiSF1M9KAfNSF2Z0yntsfNQdAfQcQ0BTm8/f3i7I/f02VMp9zbpiCYD0HEEEQMQcSMCsKR+rQ4UhcTPehHTYjdGdOp7XFzEPRHEDEEEUMQMQQRQxAxBBFDEDEEEUMQMQQREwY5fXJvcfbfS94+mZnFOPzki8XRN/e3B8k/U41plHtaDWKiKOgnj2HCIIYo/XkMUw1iiNJfFMOEQUwexfAnbBoWwkQxTDWI8SjGw2A3HsKUMczGICaPgulEMczWII4w06iFcM1BMA+CiCGIGIKIIYgYgoghiJgLB3n/79u0Rt1Hn36c1i2ag5QBPrx5ndaou3TlalqbbYG2BvEQZYCjmzfSGnWnj5+mtfFAtTAbg1gMD0GAaXggCxNFqQbxGITow8JEUcIgxJhHFKUapCyHPsq9XgvCdMyrnJIwiN9Y+4+U2F2+t/mebwyCeRBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBETHMQPhbdDx+LFtY8IZgHQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBEDEHEEEQMQcQQRAxBxBBETHMQvlqjn+av1jh9/HRx6cpVvs1hJhbjw5vXi6ObN+IgJi+Gvsq9DoMwJfMop8OEQQxR+opimGoQ41EMf8KmYSFMFMNsDGIsivEwjkBtPICzECaKYbYGcR7GlYEQ8wCuFsI1BymVgRDbFqB04SDogyBiCCKGIGIIIoYgYggiphrk8rXDtEY/716dpbWpBrEb0F+07wTZo+Yg2A+CiCGIGIKIIYiYahCOQ+bBcYiYchCqE2I3oL9o38Mg2A+CiCGImBTk1snztWd8zMte2T48vj4EMWvPI3wcoZ9ob5cvpA5SEKZkf3w68iCGKHuQx0gnmSGK4TmlL383JI+xssic24mHcQTaTfl21DKEWWkQBXFDGFcGwjhZABfufXhlxUogjNa01/8D1NtVeBvuG+QAAAAQZGVCR0Y2ODU5QTVGMjA2OTQ3NDMexkPMAAAAAElFTkSuQmCC","Blue locker","The team’s own pixel art — one blue door out of the row."],
+ orange:["data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGQAAABkCAYAAABw4pVUAAAAAXNSR0IArs4c6QAAAERlWElmTU0AKgAAAAgAAYdpAAQAAAABAAAAGgAAAAAAA6ABAAMAAAABAAEAAKACAAQAAAABAAAAZKADAAQAAAABAAAAZAAAAAAvu95BAAAEc0lEQVR4Ae2aPXbVMBCFHQ4VBWEDNDTsAhpalsEGWABFFsAGWAYtDeyChoYNEArah8fxKCN5JEsj+T0puT4nsayfkfRdz4zPs6cJBwiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAg8YAJXD3hvtLWTcX8X43KxiY2g9oZtBDj9eD5N3/7ujXPtVzeuSIWz8zn7hN52214sYpw+zUbfzSLMx79Xn6dnvz4u5VxRbl++v+s//3/x4SuXz8bpCc84+PlejHUjJAYdfF6ri06Ld92N2HhekaGCzg9BEF+M1Ts2DGL1Qcfr384rptufb2XrWUQ5myvKnTUsn5YQJQ3O4DWvWEJXQS6Roev69ffp6o2Xhw7jNrKHbO/YPS/YaxfChp5C4SsIYdv5xXhrcWRBpo13zBQ07yA4sfpccBS+6E8RJtdEVr9RBdmGqqztzp2MXsLmOa8E3sLN1edRBTFt3OIlMnTxpIoo3FR9HlEQu3cYcaVEWU02yycjCqJjLQhFuoF0rSYKjRA5hUSpFmY0QZLeYQlJaRn81lAUDl3Uq1VOGUmQ6rvPx2u7CkWRVoQosrqoPJIg6mNu0W4bdZaiSC9pYX4UQbrwjhhwRRTzekcRpBvvYFGkl3AdnWvD1giCmO82CeqIckyUmrlGEKQ775DAWRQlbMlu2eXeBenWOzTCLUTpXZCuvUMTpbaue0FqNyjHu9e5srKz8qMSZGFf8JIqVyvOI7n9U/0enyApGh20Pb3AGrREfdgr0Qvsr2rKcwjiCfDny/1nNrTy9VMb6lMtCuWIo39g3KMdvHvf675pr4awsXhf4YQIRQhjbvBxGlugtS02tFe13Mk7zz/BxwRxCf2AHMJroA8j1hvMzNU8kBcROS8gpRChCNq4QBheW74o6zsRTZTSr0609aXqImtPDVHbjghZnhg5QvDK2BOUzZ24jvvwGO9Md//BL6q8+dYLXtt8yTeR1i2rrtpAMMuJvaJECGljZ3OL2NQ/KoziJUeFK7FWWlITlkd4yGQVg3a1HrHNcb3zGOrviRN4SUsxAgH21srtRWfeYNGgSOejvSMyrZL4w7C1JvII0JjdWH1LZps5WnmICyWbGcorSjdM/T2PmW68zz7DFZTaD8cfet1iceYkLne23r0t1iPNDldu8tNJw0Q+HMDWC669Iy+VN1pz6MZejYe4vGF9qhJJtvbG6AZo7UKsgnh5w7IIiKFTswoy1eQNiKGLQbWWx15zqBJC0NwIU0QhOCyCOO8IbCUvhRgQIkHKHLJKEjnESCgQNJkFCexELyFGFI3acKggEENlnqwsFcQl9KTVuRFi7BHS20sFyUroEEOHnVNresqKJXQhBM2Np6kcBYI+pdBcyPJeChH9G2e51KYbiIL9LnbCBBAhRgAElyAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiAAAiDQL4H/TT4UN23HDiQAAAAASUVORK5CYII=","Orange peel","The peel curls in two halves on the bench."],
+ flowers:["data:image/png;base64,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","Flower vase","Somebody drew a smiley on the pot."]};
+function reveal(key){
+ var a=ART[key];if(!a)return;
+ var sc=$("objects").parentElement;if(!sc)return;
+ var old=sc.querySelector(".found");if(old)old.remove();
+ var d=document.createElement("div");d.className="found";
+ d.innerHTML='<img src="'+a[0]+'" alt="'+a[1]+'"><span class="fl"><b>Maya notices: '+a[1]+"</b>"+a[2]+"</span>";
+ d.style.left="56%";d.style.top="4%";
+ sc.appendChild(d);setTimeout(function(){d.remove();},2600);
+}
+window.__corrTap=function(key){
+ S.score+=12;S.t=clamp(S.t-3,0,100);hud();soft();
+ $("cscore").textContent="⭐ "+S.score+" PTS";
+ reveal(key);
+};
+window.__corrRound=function(r){
+ if(r>=6)return;
+ var CAP={0:"Maya picks out five things she can see — naming the room puts it back to scale.",
+  1:"Now what she can feel — the strap, the floor, her own sleeve. The body is here again.",
+  2:"Sounds next. Somewhere under the noise there is a steady layer.",
+  3:"Two scents on the bench — the small things take the room down a notch.",
+  4:"The last piece is the smallest: one breath, at its own pace."};
+ if(r<5)story(CAP[r]);
+ if(r>=1)quest("cq2");
+ if(r>=4)quest("cq3");
+ if(r===5){
+  quest("cq4");
+  S.t=clamp(S.t-10,0,100);hud();chime();
+  var stars=S.t<35?3:(S.t<60?2:1);
+  if(!document.getElementById("crow")){
+   var row=document.createElement("div");row.id="crow";row.style.cssText="margin-top:12px;";
+   row.innerHTML='<span class="pill">⭐ '+S.score+" PTS</span>"
+    +'<p class="stars" style="text-align:center;margin-top:8px;">'+["☆ ☆ ☆","★ ☆ ☆","★ ★ ☆","★ ★ ★"][stars]+"</p>"
+    +'<a class="linky" href="scenario-homework.html#passed">NEXT · Scenario 3 — Homework frustration →</a>';
+   $("next").insertAdjacentElement("beforebegin",row);
+  }
+  story("Grounding learned. The corridor is just tiles and lockers now — and Maya knows how to find her ground anywhere. Next bell: the maths question waiting at home.");
+ }
+};
+})();
+</script>

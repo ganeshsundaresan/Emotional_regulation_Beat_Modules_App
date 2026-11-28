@@ -42,7 +42,11 @@ header{text-align:center}header p{color:var(--soft);font-size:12px;font-weight:b
 #stage{display:block;width:100%;height:auto;image-rendering:pixelated}.bubble{position:absolute;transform:translate(-50%,-100%);min-width:66px;min-height:44px;border:3px solid #15243c;background:#ffe173;color:#17283e;border-radius:16px 16px 16px 2px;box-shadow:3px 3px #17283e;font-weight:900;touch-action:manipulation}.bubble:active{background:white}.meter{height:9px;background:#111b35;margin:10px 0;border:1px solid #8999c4}.meter i{display:block;height:100%;background:#ffcb05}
 .wrap{max-width:950px}.card{border-radius:0;box-shadow:none;padding:clamp(12px,2vw,20px)}.scene{max-width:772px;margin:12px auto;border-radius:0}.thought{border-radius:0}.chip.navy{border-radius:0}.bubble{border-radius:50%;background:#193f50;color:#fff;border:2px solid #fff;box-shadow:2px 2px #16203b;font-size:13px}.meter{max-width:772px;margin:8px auto}
 #track{position:absolute;right:2%;top:8%;height:84%;width:clamp(25px,5%,40px);background:#242438;border:3px solid #fff0ce;box-shadow:3px 3px #38546f;overflow:hidden}#zone,#marker{position:absolute;left:0;width:100%;transform:translateY(50%)}#zone{background:#488b79;border-block:3px solid #aee5ae;height:32%}#marker{height:6px;background:#ffc75c;border:1px solid #493041}#hold{touch-action:none;user-select:none}#hold[aria-pressed=true]{background:#397e80}.signal-label{position:absolute;transform:translate(-50%,-110%);background:#243348;color:#fff0ce;padding:2px 7px;font-size:13px;font-weight:bold;pointer-events:none}
-</style><main class="wrap"><header><p>Scenario 3 · Signal Scan</p><h1 class="display">Homework Frustration</h1></header><section class="card"><span class="pill">At home</span><p>Three tries at the same maths question. From the doorway comes a question. “Have you finished yet?” Maya grips her pencil harder.</p></section>
+.storybar{max-width:840px;margin:0 auto 12px;border:2px solid #e2dcc8;border-radius:10px;padding:9px 12px;font-family:Fredoka,system-ui,sans-serif;font-size:14.5px;background:#0f1729;color:#e9eeff;line-height:1.45;}
+.storybar b{color:#ffcb05;font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:2px;}
+</style><main class="wrap">
+<div class="storybar" role="status" aria-live="polite"><b>Story</b><span id="storyx"></span></div>
+<header><p>Scenario 3 · Signal Scan</p><h1 class="display">Homework Frustration</h1></header><section class="card"><span class="pill">At home</span><p>Three tries at the same maths question. From the doorway comes a question. “Have you finished yet?” Maya grips her pencil harder.</p></section>
 <section class="card"><div class="row"><span class="chip navy">Signal Scan</span><strong id="count"></strong></div><h2 id="heading"></h2><p id="prompt">Hold the button or Space to raise the green zone. Release to let it fall. Keep the gold marker inside to fill the meter.</p>
 <div class="scene"><canvas id="stage" width="192" height="128" role="img" aria-label="Pixel-art Maya writing at her desk"></canvas><span id="signal" class="signal-label"></span><div id="track" aria-hidden="true"><i id="zone"></i><i id="marker"></i></div></div><div class="meter" id="meter" role="progressbar" aria-label="Tension released" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div><button class="cta" id="hold" aria-pressed="false">Hold to raise</button><div id="note" class="thought" role="status"></div><button class="cta" id="again" hidden>Play again</button></section></main>
 <script>
@@ -90,7 +94,7 @@ function advance(dt){
  if(progress===1){
  const feedback=rounds[phase++][4];setup();
  el('note').textContent=feedback+' '+(phase<3?rounds[phase][3]:'“I can ask for a minute before I try again.”');
- if(phase===3)el('again').focus();
+ if(phase===3){el('again').focus();window.__hwDone&&window.__hwDone();}
  }
 }
 const hold=el('hold');
@@ -161,4 +165,30 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 ctx.imageSmoothingEnabled=false;setup();el('note').textContent=rounds[0][3];requestAnimationFrame(frame);
-</script></html>
+</script>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var st=document.createElement("div");
+st.style.cssText="max-width:840px;margin:0 auto 12px;border:2px solid #e2dcc8;border-radius:10px;padding:9px 12px;font-family:Fredoka,system-ui,sans-serif;font-size:14.5px;background:#0f1729;color:#e9eeff;line-height:1.45;";
+st.setAttribute("role","status");st.setAttribute("aria-live","polite");
+st.innerHTML='<b style="color:#ffcb05;font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:2px;">Story</b><span id="storyx"></span>';
+document.querySelector("main").insertBefore(st,document.querySelector("main header"));
+var continuing=location.hash.indexOf("passed")>-1;
+$("storyx").textContent=continuing
+ ?"Home. The maths question has beaten her three times — and from the doorway comes, “Have you finished yet?” Maya carries the corridor’s trick with her: notice, name, breathe."
+ :"Home. The maths question has beaten her three times. From the doorway comes: “Have you finished yet?”";
+window.__hwDone=function(){
+ $("storyx").textContent="Three signals noticed, three tensions released. The pause worked better than a fourth try. Next bell is lunch — and Priya is waiting (Scenario 4).";
+ if(!document.getElementById("bk2")){
+  var a=document.createElement("a");a.id="bk2";a.href="scenario-corridor.html";
+  a.textContent="⟵ Back to Scenario 2 · Corridor";
+  a.setAttribute("aria-label","Back to scenario 2, the corridor");
+  a.style.cssText="display:inline-block;margin-top:10px;font-weight:700;text-decoration:none;border:2px solid currentColor;border-radius:999px;padding:7px 14px;";
+  $("again").insertAdjacentElement("beforebegin",a);
+ }
+};
+})();
+</script>
