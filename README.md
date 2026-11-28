@@ -16,6 +16,12 @@ ring, skinned in Pokémon GO tones — pokemongo.com palette: Poké-Ball red,
 poké-coin gold, Poké blue on night-indigo). Same rules:
 open it directly, or iframe it from a hosted link.
 
+`managing-maya.html` is **Managing Maya** — a 2D run-about: you walk Maya
+through her day (classroom → corridor → home → canteen); Signal Scan,
+Breathing Beacon, 5-Point Focus and Thought Remix fire as data-driven
+scenario chains (SCENARIOS/SKILLS registries in-file — add a scenario,
+the platform grows). Uses the team's maya.jpg + inhale-exhale.png uploads.
+
 Everything is in one file. Fonts are system fonts, sounds are synthesized (WebAudio),
 art is emoji + CSS. Nothing to install.
 
