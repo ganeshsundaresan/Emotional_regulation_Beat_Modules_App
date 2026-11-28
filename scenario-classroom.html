@@ -430,11 +430,11 @@ function pitStop(){
     S.pit=false;ov.hidden=true;S.t=58;hud();soft();story("b4b");
   }
   S.pitTo=setTimeout(done,30000);
-  function pdown(e){e.preventDefault();held=true;if(!started){started=true;ph("in");}else if(phase==="in")arm=true;}
+  function pdown(e){e.preventDefault();held=true;arm=(phase==="in");if(!started){started=true;ph("in");}}
   function pup(){if(!held)return;held=false;if(phase==="out"&&arm)done();else arm=(phase==="in");}
   ring.addEventListener("pointerdown",pdown);
   ring.addEventListener("pointerup",pup);
-  ring.addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();held=true;if(!started){started=true;ph("in");}else if(phase==="in")arm=true;}});
+  ring.addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();held=true;arm=(phase==="in");if(!started){started=true;ph("in");}}});
   ring.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter"){held=false;if(phase==="out"&&arm)done();}});
 }
 
