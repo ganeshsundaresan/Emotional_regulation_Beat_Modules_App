@@ -144,12 +144,21 @@ button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
 .pips{display:flex;gap:10px;justify-content:center;margin-top:12px;}
 .pips .slot{width:46px;height:26px;border:2.5px dashed var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-size:10px;font-weight:800;color:var(--soft);}
 .pips .slot.on{border-style:solid;border-color:var(--calm);background:rgba(76,175,109,.25);color:#fff;}
-/* tension meter chrome */
-.hud{display:flex;align-items:center;gap:10px;margin-top:12px;}
-.hud .face{font-size:26px;}
-.hud .bar{flex:1;height:20px;border:2.5px solid var(--ink);border-radius:10px;background:#0c1233;overflow:hidden;position:relative;}
-.hud .bar i{position:absolute;left:0;top:0;bottom:0;width:30%;background:var(--calm);transition:width .5s,background-color .5s;}
-.hud .tval{font-family:'Poppins',sans-serif;font-weight:800;min-width:44px;text-align:right;font-variant-numeric:tabular-nums;}
+/* tension meter — 500px gradient pill (team mock), grey beyond the current level */
+.hud{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:500px;width:100%;}
+.hud .face{font-size:26px;flex:none;}
+.hud .meter{flex:1;min-width:0;height:42px;border-radius:999px;border:2.5px solid var(--ink);
+  background:#b9bcc4;overflow:hidden;position:relative;box-shadow:var(--shadow);}
+.hud .meter .fill{position:absolute;left:0;top:0;bottom:0;width:55%;border-radius:inherit;
+  background:linear-gradient(90deg,
+    #3fae4a 0 10%, #6cc24a 10% 20%, #a5d25a 20% 30%, #f2e04a 30% 40%, #f2b33d 40% 50%,
+    #f2953d 50% 60%, #f07325 60% 70%, #ee4f22 70% 80%, #d92b1f 80% 90%, #a01212 90% 100%);
+  transition:width .5s;}
+.hud .meter .notch{position:absolute;top:-3px;bottom:-3px;left:55%;width:5px;background:#fff;
+  border:1.5px solid rgba(0,0,0,.45);border-radius:3px;transition:left .5s;}
+.hud .tcol{flex:none;text-align:right;}
+.hud .tval{font-family:'Poppins',sans-serif;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;display:block;}
+.hud .tlab{font-family:'Poppins',sans-serif;font-size:9px;font-weight:800;letter-spacing:.6px;color:var(--soft);text-transform:uppercase;}
 /* toggles + notes */
 .toggles{display:flex;gap:8px;flex-wrap:wrap;}
 .notes{display:none;margin-top:10px;border-top:2px dashed rgba(233,238,255,.35);padding-top:10px;}
@@ -226,8 +235,14 @@ body.highcontrast{--card:#0d1330;--ink:#fff;--soft:#dfe6ff;}
     </div>
     <div class="hud">
       <span class="face" id="face" aria-hidden="true">😟</span>
-      <span class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" aria-label="Tension level"><i id="tbar"></i></span>
-      <span class="tval" id="tval">55%</span>
+      <span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" aria-label="Tension level">
+        <span class="fill" id="tfill"></span>
+        <span class="notch" id="tnotch"></span>
+      </span>
+      <span class="tcol">
+        <span class="tval" id="tval">55%</span>
+        <span class="tlab">tension</span>
+      </span>
     </div>
     <div class="pips" aria-label="breaths completed">
       <span class="slot" id="s1">BREATH 1</span>
@@ -274,14 +289,15 @@ function tone(f,d,v,t){
 var chime=function(){tone(523,0.12,0.06);setTimeout(function(){tone(784,0.22,0.06);},110);};
 var soft=function(){tone(392,0.15,0.05);};
 
-/* ---------- tension chrome ---------- */
+/* ---------- tension chrome (gradient pill + edge notch) ---------- */
 function hud(){
   S.t=clamp(S.t,0,100);
-  var i=$('tbar');i.style.width=S.t+'%';
-  i.style.background=S.t<40?'var(--calm)':(S.t<75?'var(--amber)':'var(--alert)');
+  $('tfill').style.width=S.t+'%';
+  $('tnotch').style.left='calc('+S.t+'% - 3px)';
   $('face').textContent=S.t<40?'🙂':(S.t<75?'😟':'😰');
   $('tval').textContent=Math.round(S.t)+'%';
-  $('tbar').parentNode.setAttribute('aria-valuenow',Math.round(S.t));
+  $('tval').parentNode.firstElementChild; /* no-op guard */
+  document.querySelector('.hud .meter').setAttribute('aria-valuenow',Math.round(S.t));
 }
 
 /* ---------- story beats (slow, labelled) ---------- */
