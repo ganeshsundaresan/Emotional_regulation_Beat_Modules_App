@@ -10,16 +10,29 @@ Open `index.html` — double-click it, or:
     open index.html            # macOS
     npx serve .                # or any static server
 
+`act1.html` is the standalone Act 1 module for the Beat Modules learn
+dashboard (visual stimuli scene + tension bar + press-and-hold breathing
+ring, styled like the dashboard's exercise-book paper). Same rules:
+open it directly, or iframe it from a hosted link.
+
 Everything is in one file. Fonts are system fonts, sounds are synthesized (WebAudio),
 art is emoji + CSS. Nothing to install.
 
 ## Push to the repo + ship a link (GitHub Pages)
 
-    git init -b main
-    git add index.html README.md
-    git commit -m "Steady Signal: starter build"
-    git remote add origin https://github.com/ganeshsundaresan/Emotional_regulation_Beat_Modules_App.git
+    git add index.html README.md act1.html
+    git commit -m "Steady Signal: Act 1 module"
     git push -u origin main
+
+If push says `403 ... denied to GaneshSDM`, the macOS keychain holds another
+GitHub account. The remote is pinned to your username so git asks for yours:
+
+    git remote set-url origin https://ganeshsundaresan@github.com/ganeshsundaresan/Emotional_regulation_Beat_Modules_App.git
+
+`git push -u origin main` then prompts for a Password — paste a Personal
+Access Token (GitHub → Settings → Developer settings → Tokens, `repo`
+scope; account passwords no longer work over HTTPS). One success stores it
+in the keychain; later pushes run without asking.
 
 Then: repo Settings → Pages → Deploy from branch → main, / (root) → Save.
 Live link appears in ~1 min. Add team: Settings → Collaborators.
