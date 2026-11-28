@@ -56,5 +56,5 @@ To change a prompt or interaction, edit the standalone HTML file linked under th
 
 ## Acknowledgments
 
-- Beat Modules Hackathon · 28 November 2026 · Challenge 03, “Meet Maya, 13”.
+- Beat Modules Hackathon · 28 November 2026 · Team Meta · Managing Maya
 
