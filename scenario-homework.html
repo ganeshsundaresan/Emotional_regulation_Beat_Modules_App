@@ -399,7 +399,9 @@ function advance(dt){
  var target=.49+.24*Math.sin(elapsed*(.88+phase*.13))+.11*Math.sin(elapsed*1.91);
  display(target);
  progress=clamp(progress+(Math.abs(target-position)<=.16?.32:-.14)*dt,0,1);
- if(progress===1){
+ if(progress===1){completeRound();}
+}
+function completeRound(){
    var feedback=rounds[phase][4];
    phaseDone=phase+1;
    phase++;
@@ -408,7 +410,6 @@ function advance(dt){
    setup();
    $('note').textContent=feedback+' '+(phase<3?rounds[phase][3]:'“I can ask for a minute before I try again.”');
    if(phase===3){S.started&&(clearInterval(S.driftT));finishStory();}
- }
 }
 function finishStory(){
   story('b7');
@@ -485,7 +486,7 @@ $('btn-again').addEventListener('click',function(){
   story('b0');
   $('hold').focus();
 });
-window.__hw={st:function(){return S;},setT:function(v){S.t=v;hud();},phaseDone:function(){return phaseDone;},winRound:function(){active=true;progress=0.999;position=.49;velocity=0;elapsed=0;advance(0.6);}};
+window.__hw={st:function(){return S;},setT:function(v){S.t=v;hud();},phaseDone:function(){return phaseDone;},winRound:function(){completeRound();}};
 requestAnimationFrame(frame);
 })();
 </script>
