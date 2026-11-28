@@ -519,7 +519,7 @@ var STORY={
  b4b:"two breaths. The storm stays a cloud.",
  pit:"the wait won for a moment — the storm got big. Breathe one slow breath with her.",
  b5:"Miss Cole calls her name. Maya steps to the front, steadier than yesterday's Maya.",
- b6:"“Good morning, everyone.” The class leans in. Scene complete."
+ b6:"“Good morning, everyone.” The class leans in. Scene complete — and the bell rings for next period…"
 };
 function story(k){$('story-x').textContent=STORY[k];}
 function tone(f,d,v,t){
@@ -759,6 +759,14 @@ function showEnd(){
   var pc=$('pill-corridor');
   pc.classList.remove('dim');pc.setAttribute('aria-disabled','false');pc.href='scenario-corridor.html#passed';
   $('endcard').scrollIntoView({behavior:'smooth'});
+  /* the story moves on by itself — countdown, then corridor */
+  clearInterval(S.navT);S.navLeft=5;
+  $('btn-next').textContent='NEXT · SCENARIO 2 — MOVING ON IN 5…';
+  S.navT=setInterval(function(){
+    S.navLeft--;
+    if(S.navLeft<=0){clearInterval(S.navT);location.href='scenario-corridor.html#passed';}
+    else $('btn-next').textContent='NEXT · SCENARIO 2 — MOVING ON IN '+S.navLeft+'…';
+  },1000);
 }
 
 /* ---------- boot ---------- */
@@ -772,6 +780,8 @@ $('btn-start').addEventListener('click',function(){
 });
 $('btn-again').addEventListener('click',function(){
   S.t=55;S.breaths=0;R.done=0;R.armed=false;R.held=false;R.phase='ready';R.perfectStreak=0;
+  clearInterval(S.navT);
+  $('btn-next').textContent='NEXT · SCENARIO 2 — THE CROWDED CORRIDOR →';
   S.score=0;S.perf=0;S.combo=false;S.pit=false;
   clearInterval(S.driftT);$('pitov').hidden=true;
   ['pu1','pu2','pu3'].forEach(function(id){$(id).classList.remove('show');});
@@ -789,7 +799,9 @@ $('btn-again').addEventListener('click',function(){
 $('t-sound').addEventListener('click',function(){S.soundOn=!S.soundOn;this.setAttribute('aria-pressed',String(S.soundOn));if(S.soundOn)soft();});
 $('t-motion').addEventListener('click',function(){this.setAttribute('aria-pressed',String(document.body.classList.toggle('reducedmotion')));});
 $('t-notes').addEventListener('click',function(){$('notes').classList.toggle('open');});
-$('btn-next').addEventListener('click',function(){location.href='scenario-corridor.html#passed';});
+$('btn-next').addEventListener('click',function(){
+  clearInterval(S.navT);location.href='scenario-corridor.html#passed';
+});
 /* self-containment: if the embedded art ever fails to render, swap to the CSS chibi */
 $('mayaimg').addEventListener('error',function(){
   this.hidden=true;document.getElementById('mayafallback').hidden=false;
