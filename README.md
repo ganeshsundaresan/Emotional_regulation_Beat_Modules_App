@@ -1,4 +1,4 @@
-# Steady Signal — Maya’s Day
+# Managing Maya
 
 An emotional regulation game about finding a moment to pause at school and at home.
 
