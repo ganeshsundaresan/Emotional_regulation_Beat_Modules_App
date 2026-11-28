@@ -1,122 +1,60 @@
-# STEADY SIGNAL — Maya's Day
+# Steady Signal — Maya’s Day
 
-Beat Modules Hackathon · 28 Nov 2026 · Challenge 03 (Emotional regulation, "Meet Maya, 13")
-A one-finger, mobile-first, single-file mini-game. No dependencies, works offline, deploys anywhere.
+An emotional regulation game about finding a moment to pause at school and at home.
 
-## Run it
+[Getting started](#getting-started) · [Gameplay and screenshots](#gameplay-and-screenshots)
 
-Open `index.html` — double-click it, or:
+<details>
+<summary>Table of contents</summary>
 
-    open index.html            # macOS
-    npx serve .                # or any static server
+- [About the project](#about-the-project)
+- [Built with](#built-with)
+- [Getting started](#getting-started)
+- [Gameplay and screenshots](#gameplay-and-screenshots)
+- [Contributing](#contributing)
+- [Acknowledgments](#acknowledgments)
 
-`act1.html` is the standalone Act 1 module for the Beat Modules learn
-dashboard (visual stimuli scene + tension bar + press-and-hold breathing
-ring, skinned in Pokémon GO tones — pokemongo.com palette: Poké-Ball red,
-poké-coin gold, Poké blue on night-indigo). Same rules:
-open it directly, or iframe it from a hosted link.
+</details>
 
-`managing-maya.html` is **Managing Maya** — a 2D run-about: you walk Maya
-through her day (classroom → corridor → home → canteen); Signal Scan,
-Breathing Beacon, 5-Point Focus and Thought Remix fire as data-driven
-scenario chains (SCENARIOS/SKILLS registries in-file — add a scenario,
-the platform grows). Uses the team's maya.jpg + inhale-exhale.png uploads.
+## About the project
 
-Everything is in one file. Fonts are system fonts, sounds are synthesized (WebAudio),
-art is emoji + CSS. Nothing to install.
+A teacher calls on Maya, the corridor fills between lessons, and a maths question takes three tries. In these three standalone scenarios, players help 13-year-old Maya steady her breathing, notice her surroundings and recognise where she holds tension.
 
-## Push to the repo + ship a link (GitHub Pages)
+### Built with
 
-    git add index.html README.md act1.html
-    git commit -m "Steady Signal: Act 1 module"
-    git push -u origin main
+The scenarios use HTML, CSS and JavaScript. The homework scene draws Maya at her desk with the browser’s Canvas API. Each scenario runs directly in a browser without a build step.
 
-If push says `403 ... denied to GaneshSDM`, the macOS keychain holds another
-GitHub account. The remote is pinned to your username so git asks for yours:
+## Getting started
 
-    git remote set-url origin https://ganeshsundaresan@github.com/ganeshsundaresan/Emotional_regulation_Beat_Modules_App.git
+1. Download the project and extract the ZIP, or use an existing local copy.
+2. Double-click [index.html](index.html) to open the game menu in your browser.
+3. Choose a scenario by name. Start with **The Surprise Presentation** to practise slow breathing.
 
-`git push -u origin main` then prompts for a Password — paste a Personal
-Access Token (GitHub → Settings → Developer settings → Tokens, `repo`
-scope; account passwords no longer work over HTTPS). One success stores it
-in the keychain; later pushes run without asking.
+## Gameplay and screenshots
 
-Then: repo Settings → Pages → Deploy from branch → main, / (root) → Save.
-Live link appears in ~1 min. Add team: Settings → Collaborators.
+### 1. [The Surprise Presentation](scenario-classroom.html) · Slow breathing
 
-## THE PLAN (built around your own 60-point rubric)
+Maya hears the presentation announcement and waits for her turn. Select **Start the announcement**. When the breathing ring appears, hold while it grows and release as it shrinks. Watch Maya’s tension meter over two breaths as she gets ready to speak. The classroom includes sound and reduced-motion controls and teacher notes.
 
-Rubric (from the photographed brief):
-  Educational value and alignment .... 20
-  Innovation and originality ......... 15
-  Gameplay and accessibility ......... 10
-  Product suitability ................  5
+![The Surprise Presentation classroom screen with Maya’s tension meter](assets/screenshots/classroom.png)
 
-Why this build scores: the mechanics ARE the learning (dashboard, breathing ring,
-grounding sweep, pause pad, recovery bar) — not a quiz. The innovation row explicitly
-says "rather than a generic quiz or trivia format"; the two headline mechanics
-(go/no-go pause pad, recovery-not-restart meta-design) are defensible against exactly that.
+### 2. [The Crowded Corridor](scenario-corridor.html) · Grounding
 
-### Timeline (adjust to the actual onstage schedule)
+Help Maya find her bearings among the lockers. Tap five things she can see, four she can feel, three she might hear and two she might smell. Finish by tapping her nose or chest to notice one breath. In the same picture, a clock can be something to see and then something to listen for.
 
-  T-0    (now)        Lock the concept + name + palette. Paper-sketch the 4 acts.
-                      One person runs the git push + Pages steps above.
-  T+30m               Playable Act 1 (dashboards + signals). Dialogue copy drafted.
-  T+1h30m             Acts 2a/2b done. Skills-map sheet started (pitch lead).
-  T+2h45m             Act 3 pause pad + Act 4 recovery + toolkit end screen done.
-  T+3h                FEATURE FREEZE. No new features after this minute, ever.
-  T+3h30m             QA: phone (iOS + Android), laptop, sound OFF, 4G/offline.
-                      Deploy final link, screenshot, make QR code.
-  T+4h30m             Pitch deck finished, 2 timed rehearsals, backup screen recording.
-  17:00               Present. (Shift everything to match the real demo slot.)
+![The corridor’s first grounding round asks what Maya can see around the blue lockers](assets/screenshots/corridor.png)
 
-## WHO DOES WHAT (role cards)
+### 3. [Homework Frustration](scenario-homework.html) · Signal Scan
 
-### Team of 5
-  1. TECH LEAD — owns index.html: scene state machine, meters, navigation.
-     Never refactor past the freeze. Merge conflict referee.
-  2. GAME DEV — owns the three minigames: breathing ring, grounding sweep, pause pad.
-     WebAudio sounds. Polishes feedback (screen shake = gentle, never punishing).
-  3. WRITER / DESIGNER — owns every word on screen + palette + title/end screens.
-     In-game language rules: never "wrong", "fail", "lost". Use "not quite",
-     "the signal got louder", "try a tool".
-  4. PEDAGOGY / PITCH LEAD — maps every mechanic to the 5 skills from page 5 of the
-     brief, builds the 3-min deck, writes the one-page judge handout, rehearses timing.
-  5. QA / SHIP — repo + Pages deploy + collaborators, device matrix testing,
-     QR code, README, screenshots/GIF, timer during rehearsals, submission forms.
+“Have you finished yet?” Maya grips her pencil harder. Follow the tension from her pencil hand to her shoulders and jaw. Hold **Hold to raise** or press and hold **Space** to lift the green zone. Release to let it fall. Keep the gold marker inside the zone to fill the meter and see how Maya releases each muscle.
 
-### Team of 4 — merge role 5 into role 4; deck lead doubles as runner.
-### Team of 3 — (tech+ship) / (gamedev+sound) / (writer+pitch+pedagogy).
+![Maya at her desk during the pencil-hand round, with the green zone, gold marker and hold control](assets/screenshots/homework.png)
 
-## PITCH SCRIPT (2.5–3 min)
+## Contributing
 
-  0:00  HOOK (20s). Read the Maya scenario aloud, fast. "Every kid in every
-        classroom knows this moment. We built the tool that fits inside it."
-  0:20  LIVE DEMO (75–90s). Scripted clicks, in order: announcement → wave 1
-        signal tap → breathing ring (one round only) → grounding 5-taps →
-        noise slider → PAUSE landed → toolkit end screen. Say nothing else; let it play.
-  1:55  WHY IT TEACHES (40s). Five mechanics, five skills — name them exactly
-        as the brief does. One line: "The go/no-go pause pad is the same
-        impulse-control paradigm used in real intervention research."
-  2:35  IMPACT (15s). Drop-in module for Beat Modules; teacher notes panel;
-        works offline on the cheapest phone in the room.
-  CLOSE "There is no fail state — because a game about calming down that
-         shames you when you fail would be the wrong lesson. Recovery, not restart."
-  Final slide: QR code to the live link.
+To change a prompt or interaction, edit the standalone HTML file linked under that scenario. Open it directly to test the change, then launch it from the game menu to check the player’s route. If the screen changes, refresh its image in the [screenshots folder](assets/screenshots).
 
-## CONTENT-SUITABILITY CHECK (the 5 points)
+## Acknowledgments
 
-  [x] Fictional character (Maya, from the brief) — no real pupil data anywhere.
-  [x] No shaming: miss-taps shake gently; no red crosses, no scores against you.
-  [x] No scare tactics: no danger imagery, no statistics about harm.
-  [x] One-finger controls; no long instructions; subtitles carry all narration.
-  [x] SEN toggles: reduced motion, high contrast, sound off.
-  [x] Under 5 minutes end-to-end.
-  [ ] (Verify before pitch: sounds not too harsh at high volume; no flashing > 3 Hz.)
+- Beat Modules Hackathon · 28 November 2026 · Challenge 03, “Meet Maya, 13”.
 
-## BACKUP CONCEPTS (discard or keep)
-
-  B. "Noise Floor" — sensory-overload-only game: classroom noise layers stack;
-     find the teacher's voice. Easiest to polish.
-  C. "Pause Button" — pure go/no-go reflex game, 60-second runs, endless.
-     Fastest ship, weakest educational-alignment score.
