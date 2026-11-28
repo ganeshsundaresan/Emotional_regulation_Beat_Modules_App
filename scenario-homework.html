@@ -42,13 +42,16 @@ header{text-align:center}header p{color:var(--soft);font-size:12px;font-weight:b
 #stage{display:block;width:100%;height:auto;image-rendering:pixelated}.bubble{position:absolute;transform:translate(-50%,-100%);min-width:66px;min-height:44px;border:3px solid #15243c;background:#ffe173;color:#17283e;border-radius:16px 16px 16px 2px;box-shadow:3px 3px #17283e;font-weight:900;touch-action:manipulation}.bubble:active{background:white}.meter{height:9px;background:#111b35;margin:10px 0;border:1px solid #8999c4}.meter i{display:block;height:100%;background:#ffcb05}
 .wrap{max-width:950px}.card{border-radius:0;box-shadow:none;padding:clamp(12px,2vw,20px)}.scene{max-width:772px;margin:12px auto;border-radius:0}.thought{border-radius:0}.chip.navy{border-radius:0}.bubble{border-radius:50%;background:#193f50;color:#fff;border:2px solid #fff;box-shadow:2px 2px #16203b;font-size:13px}.meter{max-width:772px;margin:8px auto}
 #track{position:absolute;right:2%;top:8%;height:84%;width:clamp(25px,5%,40px);background:#242438;border:3px solid #fff0ce;box-shadow:3px 3px #38546f;overflow:hidden}#zone,#marker{position:absolute;left:0;width:100%;transform:translateY(50%)}#zone{background:#488b79;border-block:3px solid #aee5ae;height:32%}#marker{height:6px;background:#ffc75c;border:1px solid #493041}#hold{touch-action:none;user-select:none}#hold[aria-pressed=true]{background:#397e80}.signal-label{position:absolute;transform:translate(-50%,-110%);background:#243348;color:#fff0ce;padding:2px 7px;font-size:13px;font-weight:bold;pointer-events:none}
-.storybar{max-width:840px;margin:0 auto 12px;border:2px solid #e2dcc8;border-radius:10px;padding:9px 12px;font-family:Fredoka,system-ui,sans-serif;font-size:14.5px;background:#0f1729;color:#e9eeff;line-height:1.45;}
-.storybar b{color:#ffcb05;font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:2px;}
-</style><main class="wrap">
-<div class="storybar" role="status" aria-live="polite"><b>Story</b><span id="storyx"></span></div>
-<header><p>Scenario 3 · Signal Scan</p><h1 class="display">Homework Frustration</h1></header><section class="card"><span class="pill">At home</span><p>Three tries at the same maths question. From the doorway comes a question. “Have you finished yet?” Maya grips her pencil harder.</p></section>
+#result{position:absolute;left:50%;top:12%;transform:translateX(-50%);padding:6px 12px;border:2px solid #fff0ce;box-shadow:3px 3px #242438;color:white;font-weight:800;white-space:nowrap;pointer-events:none}
+#result.win{background:#28594d;animation:rise .8s steps(5,end)}
+#result.loss{background:#794334;animation:wobble .45s steps(4,end)}
+#result.win:before,#result.win:after{content:"✦";color:#ffce66;margin:0 5px}
+@keyframes rise{from{top:18%}to{top:12%}}
+@keyframes wobble{25%{margin-left:-5px}65%{margin-left:4px}}
+@media(prefers-reduced-motion:reduce){#result.win,#result.loss{animation:none}}
+</style><main class="wrap"><header><p>Scenario 3 · Signal Scan</p><h1 class="display">Homework Frustration</h1></header><section class="card"><span class="pill">At home</span><p>Three tries at the same maths question. From the doorway comes a question. “Have you finished yet?” Maya grips her pencil harder.</p></section>
 <section class="card"><div class="row"><span class="chip navy">Signal Scan</span><strong id="count"></strong></div><h2 id="heading"></h2><p id="prompt">Hold the button or Space to raise the green zone. Release to let it fall. Keep the gold marker inside to fill the meter.</p>
-<div class="scene"><canvas id="stage" width="192" height="128" role="img" aria-label="Pixel-art Maya writing at her desk"></canvas><span id="signal" class="signal-label"></span><div id="track" aria-hidden="true"><i id="zone"></i><i id="marker"></i></div></div><div class="meter" id="meter" role="progressbar" aria-label="Tension released" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div><button class="cta" id="hold" aria-pressed="false">Hold to raise</button><div id="note" class="thought" role="status"></div><button class="cta" id="again" hidden>Play again</button></section></main>
+<div class="scene"><canvas id="stage" width="192" height="128" role="img" aria-label="Pixel-art Maya writing at her desk"></canvas><span hidden id="result" aria-hidden="true"></span><span id="signal" class="signal-label"></span><div id="track" aria-hidden="true"><i id="zone"></i><i id="marker"></i></div></div><div class="meter" id="meter" role="progressbar" aria-label="Tension released" aria-valuemin="0" aria-valuemax="100"><i id="fill"></i></div><button class="cta" id="hold" aria-pressed="false">Hold to raise</button><div id="note" class="thought" role="status"></div><button class="cta" id="again" hidden>Play again</button></section></main>
 <script>
 const el=id=>document.getElementById(id);
 const ctx=el('stage').getContext('2d');
@@ -59,8 +62,10 @@ const rounds=[
  ['Jaw',64,43,'Her teeth press together.','Maya lets her teeth come apart.']
 ];
 let phase=0, held=false, active=false, position=.24, velocity=0, elapsed=0, progress=0;
+let resolving=false;
 const clamp=(value,min,max)=>Math.max(min,Math.min(max,value));
 function press(value){
+ if(value&&resolving)return;
  held=value;
  if(value&&phase<3)active=true;
  el('hold').setAttribute('aria-pressed',String(value));
@@ -73,7 +78,7 @@ function display(target){
 }
 function setup(){
  const done=phase===rounds.length;
- active=false;press(false);elapsed=0;velocity=0;position=.24;progress=done?1:0;
+ active=false;press(false);elapsed=0;velocity=0;position=.24;progress=done?1:.35;
  display(.45);
  el('count').textContent=phase+' / 3';el('heading').textContent=done?'Maya takes a pause.':'Release the tension';
  for(const id of ['hold','track','signal','prompt'])el(id).hidden=done;
@@ -91,11 +96,20 @@ function advance(dt){
  const target=.49+.24*Math.sin(elapsed*(.88+phase*.13))+.11*Math.sin(elapsed*1.91);
  progress=clamp(progress+(Math.abs(target-position)<=.16?.32:-.14)*dt,0,1);
  display(target);
- if(progress===1){
- const feedback=rounds[phase++][4];setup();
+ if(progress===1||progress===0)finishAttempt(progress===1);
+}
+function finishAttempt(won){
+ resolving=true;active=false;press(false);
+ const result=el("result");result.className=won?"win":"loss";result.textContent=won?"Tension released":"Signal slipped";result.hidden=false;
+ el("hold").disabled=true;
+ const feedback=won?rounds[phase++][4]:"The meter emptied. Try the same signal again.";
+ el("note").textContent=feedback;
+ setTimeout(()=>{
+ resolving=false;result.hidden=true;el("hold").disabled=false;setup();
+
  el('note').textContent=feedback+' '+(phase<3?rounds[phase][3]:'“I can ask for a minute before I try again.”');
- if(phase===3){el('again').focus();window.__hwDone&&window.__hwDone();}
- }
+ if(phase===3)el('again').focus();else el('hold').focus();
+ },1000);
 }
 const hold=el('hold');
 hold.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;e.preventDefault();hold.focus();hold.setPointerCapture(e.pointerId);press(true);};
@@ -165,30 +179,4 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 ctx.imageSmoothingEnabled=false;setup();el('note').textContent=rounds[0][3];requestAnimationFrame(frame);
-</script>
-
-<script>
-(function(){
-"use strict";
-var $=function(id){return document.getElementById(id);};
-var st=document.createElement("div");
-st.style.cssText="max-width:840px;margin:0 auto 12px;border:2px solid #e2dcc8;border-radius:10px;padding:9px 12px;font-family:Fredoka,system-ui,sans-serif;font-size:14.5px;background:#0f1729;color:#e9eeff;line-height:1.45;";
-st.setAttribute("role","status");st.setAttribute("aria-live","polite");
-st.innerHTML='<b style="color:#ffcb05;font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:2px;">Story</b><span id="storyx"></span>';
-document.querySelector("main").insertBefore(st,document.querySelector("main header"));
-var continuing=location.hash.indexOf("passed")>-1;
-$("storyx").textContent=continuing
- ?"Home. The maths question has beaten her three times — and from the doorway comes, “Have you finished yet?” Maya carries the corridor’s trick with her: notice, name, breathe."
- :"Home. The maths question has beaten her three times. From the doorway comes: “Have you finished yet?”";
-window.__hwDone=function(){
- $("storyx").textContent="Three signals noticed, three tensions released. The pause worked better than a fourth try. Next bell is lunch — and Priya is waiting (Scenario 4).";
- if(!document.getElementById("bk2")){
-  var a=document.createElement("a");a.id="bk2";a.href="scenario-corridor.html";
-  a.textContent="⟵ Back to Scenario 2 · Corridor";
-  a.setAttribute("aria-label","Back to scenario 2, the corridor");
-  a.style.cssText="display:inline-block;margin-top:10px;font-weight:700;text-decoration:none;border:2px solid currentColor;border-radius:999px;padding:7px 14px;";
-  $("again").insertAdjacentElement("beforebegin",a);
- }
-};
-})();
-</script>
+</script></html>
