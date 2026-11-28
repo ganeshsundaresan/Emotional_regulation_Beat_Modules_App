@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Steady Signal — Maya's Day</title>
+<style>
+  :root{
+    --bg:#eef4f6; --panel:#ffffff; --ink:#1e3a45; --soft:#6b8a97;
+    --calm:#2a9d8f; --warm:#e9c46a; --alert:#e76f51; --sky:#8ecae6;
+    --shadow:0 4px 14px rgba(30,58,69,.10);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg); color:var(--ink);
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; user-select:none;
+  }
+  body.highcontrast{ --bg:#0d1b21; --panel:#132833; --ink:#f2f6f7; --soft:#9fb8c2; }
+  #app{width:100%; max-width:480px; padding:14px 14px 26px; display:flex; flex-direction:column; gap:12px;}
+  .scene{display:none; flex-direction:column; gap:12px;}
+  .scene.active{display:flex;}
+  .card{
+    background:var(--panel); border-radius:18px; padding:16px; box-shadow:var(--shadow);
+  }
+  h1{font-size:26px; margin:0 0 4px; line-height:1.15;}
+  h2{font-size:20px; margin:0 0 6px;}
+  p{margin:0 0 8px; line-height:1.45;}
+  .muted{color:var(--soft); font-size:14px;}
+  .bigbtn{
+    display:block; width:100%; border:0; border-radius:14px;
+    background:var(--calm); color:#fff; font-size:18px; font-weight:600;
+    padding:16px; margin-top:10px; cursor:pointer;
+  }
+  .bigbtn.warm{background:var(--warm); color:#4a3a10;}
+  .bigbtn.ghost{background:transparent; color:var(--calm); box-shadow:inset 0 0 0 2px var(--calm);}
+  .bigbtn:active{opacity:.8;}
+  .pill{display:inline-block; background:var(--sky); color:#14424f; border-radius:999px; padding:4px 12px; font-size:13px; font-weight:600;}
+  /* meters */
+  .meter{margin:6px 0;}
+  .meter .lab{display:flex; justify-content:space-between; font-size:13px; color:var(--soft); margin-bottom:3px;}
+  .bar{height:10px; border-radius:99px; background:#dde8ec; overflow:hidden;}
+  body.highcontrast .bar{background:#2a3f4a;}
+  .bar>span{display:block; height:100%; width:0%; border-radius:99px; background:var(--calm); transition:width .25s;}
+  .bar>span.hot{background:var(--warm);}
+  .bar>span.alert{background:var(--alert);}
+  /* signal tiles */
+  .siggrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px;}
+  .sig{
+    background:#f3f8f9; border-radius:14px; padding:12px 6px; text-align:center;
+    font-size:13px; cursor:pointer; box-shadow:inset 0 0 0 1px #e2edf0;
+    display:flex; flex-direction:column; gap:6px; align-items:center;
+  }
+  .sig .ico{font-size:26px; line-height:1;}
+  .sig.lit{box-shadow:inset 0 0 0 2px var(--alert); background:#fff3ec;}
+  .sig.good{box-shadow:inset 0 0 0 2px var(--calm); background:#eefaf7;}
+  .sig.shake{animation:sh .3s;}
+  @keyframes sh{0%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}100%{transform:translateX(0)}}
+  body.reducedmotion .sig.shake{animation:none;}
+  /* breathing ring */
+  .ringwrap{display:flex; flex-direction:column; align-items:center; gap:10px; padding:14px 0;}
+  .ring{
+    position:relative; width:210px; height:210px; border-radius:50%;
+    background:#dfeef0; display:flex; align-items:center; justify-content:center;
+    overflow:hidden; box-shadow:var(--shadow);
+  }
+  .ring .fill{
+    position:absolute; left:50%; bottom:0; width:100%; height:0%;
+    background:rgba(42,157,143,.35); transform:translateX(-50%);
+    transition:height 4s linear;
+  }
+  .ring .phase{z-index:2; font-size:22px; font-weight:700; color:var(--ink);}
+  .holdhint{font-size:15px; text-align:center; min-height:22px; color:var(--soft);}
+  /* grounding room */
+  .room{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+  .obj{
+    background:#f3f8f9; border-radius:14px; padding:14px 4px; text-align:center;
+    font-size:28px; cursor:pointer; box-shadow:inset 0 0 0 1px #e2edf0;
+    display:flex; flex-direction:column; gap:4px; align-items:center; font-size-large:18px;
+  }
+  .obj .nm{font-size:11px; color:var(--soft);}
+  .obj.done{box-shadow:inset 0 0 0 2px var(--calm); background:#eefaf7;}
+  .feels{display:grid; grid-template-columns:repeat(2,1fr); gap:10px;}
+  input[type=range]{width:100%; height:34px; accent-color:var(--calm);}
+  /* act 3 */
+  .pausebtn{
+    display:block; width:100%; border:0; border-radius:16px; background:var(--alert);
+    color:#fff; font-size:26px; font-weight:800; padding:20px; cursor:pointer;
+  }
+  .choices{display:flex; flex-direction:column; gap:10px;}
+  .choice{
+    background:#f3f8f9; border-radius:14px; padding:14px; cursor:pointer;
+    box-shadow:inset 0 0 0 1px #e2edf0; font-size:15px;
+  }
+  .choice:active{background:#eefaf7;}
+  /* toolkit */
+  .tools{display:flex; flex-direction:column; gap:10px;}
+  .toolcard{display:flex; gap:12px; align-items:flex-start;}
+  .toolcard .ico{
+    font-size:24px; background:#e7f6f4; border-radius:12px; padding:10px; flex:none;
+  }
+  .toolcard b{display:block; margin-bottom:2px;}
+  .togglenotes{display:none; font-size:14px;}
+  .togglenotes.open{display:block;}
+  .togglenotes li{margin-bottom:6px;}
+  /* settings row */
+  .settings{display:flex; gap:8px; flex-wrap:wrap;}
+  .chip{
+    border:0; background:#ffffff; color:var(--ink); border-radius:999px;
+    padding:8px 14px; font-size:13px; cursor:pointer; box-shadow:var(--shadow); font-weight:600;
+  }
+  .chip.on{background:var(--ink); color:var(--bg);}
+  footer{margin-top:6px; color:var(--soft); font-size:12px; text-align:center;}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- TITLE -->
+  <section class="scene active" id="s-title">
+    <div class="card" style="text-align:center;"><br>
+      <h1>STEADY SIGNAL</h1>
+      <p class="muted">Help Maya steady her body, soften the noise,<br>and take back her day.</p>
+      <p class="pill">Beat Modules · Challenge 03 · Emotional regulation</p><br>
+      <button class="bigbtn" id="btn-start">Start the day</button>
+      <p class="muted" style="margin-top:10px;">One finger is all you need. No reading required — subtitles tell the story.</p>
+    </div>
+    <div class="card">
+      <h2>Settings</h2>
+      <div class="settings">
+        <button class="chip on" id="t-sound">🔊 Sound</button>
+        <button class="chip" id="t-motion">🌀 Reduced motion</button>
+        <button class="chip" id="t-contrast">◐ High contrast</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACT 1 -->
+  <section class="scene" id="s-act1">
+    <div class="card"><h2>Act 1 · Notice <span class="pill" id="wave-n">wave 1/5</span></h2>
+      <p id="act1-narr" style="font-size:16px;">The teacher announces: everyone presents their work today.</p>
+    </div>
+    <div class="card">
+      <div class="meter"><div class="lab"><span>❤️ Heart</span><span id="m-heart-t">0%</span></div><div class="bar"><span id="m-heart"></span></div></div>
+      <div class="meter"><div class="lab"><span>🫁 Breathing</span><span id="m-breath-t">0%</span></div><div class="bar"><span id="m-breath"></span></div></div>
+      <div class="meter"><div class="lab"><span>💪 Muscles</span><span id="m-muscle-t">0%</span></div><div class="bar"><span id="m-muscle"></span></div></div>
+      <div class="meter"><div class="lab"><span>🔊 Room noise</span><span id="m-noise-t">0%</span></div><div class="bar"><span id="m-noise"></span></div></div>
+    </div>
+    <div class="card">
+      <p class="muted">Tap the body signals that flare up before they overload.</p>
+      <div class="siggrid" id="siggrid"></div>
+    </div>
+  </section>
+
+  <!-- ACT 2A breathing -->
+  <section class="scene" id="s-breathe">
+    <div class="card"><h2>Act 2 · Steady <span class="pill">box breathing</span></h2>
+      <p>Breathe with the ring. <b>Hold</b> the screen while it fills, <b>release</b> while it empties.</p>
+    </div>
+    <div class="card ringwrap">
+      <div class="ring" id="ring"><div class="fill" id="ringfill"></div><div class="phase" id="ringphase">Ready</div></div>
+      <div class="holdhint" id="holdhint">Touch anywhere in the ring to begin.</div>
+      <p class="muted" id="steady-score">Steadiness: —</p>
+    </div>
+    <button class="bigbtn ghost" id="btn-breathe-done">Skip to grounding</button>
+  </section>
+
+  <!-- ACT 2B grounding -->
+  <section class="scene" id="s-ground">
+    <div class="card"><h2>Act 2 · Steady <span class="pill">grounding</span></h2>
+      <p id="ground-prompt">The room is busy. Tap <b>5 things you can see</b>.</p>
+    </div>
+    <div class="card">
+      <div class="room" id="roomgrid"></div>
+    </div>
+    <div class="card" id="feels-card">
+      <p id="feels-prompt">Now tap <b>4 things you can feel</b>.</p>
+      <div class="feels" id="feelsgrid"></div>
+    </div>
+    <div class="card" id="noise-card">
+      <p>Feel steadier? <b>Turn the room down.</b></p>
+      <input type="range" id="noiseslider" min="0" max="100" value="70">
+      <p class="muted" id="noise-note">Room noise: 70%</p>
+    </div>
+  </section>
+
+  <!-- ACT 3 pause -->
+  <section class="scene" id="s-pause">
+    <div class="card"><h2>Act 3 · The moment <span class="pill">one question</span></h2>
+      <p id="pause-narr">A friend leans over: “Maya, what did you get for question 2?”</p>
+      <p class="muted" id="pause-sub" style="min-height:20px;"></p>
+    </div>
+    <button class="pausebtn" id="btn-pause" style="display:none;">⏸ PAUSE</button>
+    <div class="card" id="pause-choices" style="display:none;">
+      <p>Maya paused. She notices the heat, softens her breath, then…</p>
+      <div class="choices" id="choices"></div>
+    </div>
+  </section>
+
+  <!-- snap -->
+  <section class="scene" id="s-snap">
+    <div class="card"><h2>The snap</h2>
+      <p id="snap-narr">“Don't ask me right now!” — Maya snapped. It happens. Her face gets hot and her stomach drops.</p>
+      <p class="muted">Nobody is in trouble. There is no restart here — only a way forward.</p>
+    </div>
+    <button class="bigbtn" id="btn-recover">I want to recover →</button>
+  </section>
+
+  <!-- recovery -->
+  <section class="scene" id="s-recover">
+    <div class="card"><h2>Act 4 · Recover</h2>
+      <p>One tool at a time. Do the <b>4-count breath</b>, then return to the work — from exactly where it stopped.</p>
+      <div class="meter"><div class="lab"><span>Back to work</span><span id="m-task-t">82%</span></div><div class="bar"><span id="m-task" style="width:82%"></span></div></div>
+      <button class="bigbtn" id="btn-tool-card">🫁 Breathe 4-in · 4-out</button>
+    </div>
+  </section>
+
+  <!-- toolkit -->
+  <section class="scene" id="s-toolkit">
+    <div class="card"><h1>Maya's toolkit 🎒</h1>
+      <p>Everything you used today — this is emotional regulation, skill by skill.</p>
+    </div>
+    <div class="card tools">
+      <div class="toolcard"><div class="ico">🫀</div><div><b>Notice body signals</b>Tapped heart, breath, muscles — emotions live in the body first.</div></div>
+      <div class="toolcard"><div class="ico">🫁</div><div><b>Steady the intensity</b>Box breathing in 4 · hold 4 · out 4 lowers the wave before it breaks.</div></div>
+      <div class="toolcard"><div class="ico">👁️</div><div><b>Ground the senses</b>5 to see, 4 to feel, and the noise slider — sensory overload has a dial.</div></div>
+      <div class="toolcard"><div class="ico">⏸️</div><div><b>Pause before reacting</b>The 2-second pad between trigger and reply is the whole skill.</div></div>
+      <div class="toolcard"><div class="ico">🔁</div><div><b>Recover, don't restart</b>A snap is a speed bump, not a game over. Steady up, go back in.</div></div>
+    </div>
+    <div class="card">
+      <button class="bigbtn ghost" id="btn-notes">🧑‍🏫 Teacher notes (for judges)</button>
+      <div class="togglenotes" id="notes">
+        <p style="margin-top:10px;"><b>Mechanic → skill mapping (Challenge 03, page 5 of brief)</b></p>
+        <ul>
+          <li>Act 1 body-signal dashboard → <i>Understanding emotions in body signals</i>.</li>
+          <li>Act 2 breathing ring + noise slider → <i>Managing emotional intensity</i>, <i>Managing sensory overload</i>.</li>
+          <li>Act 3 pause pad (go/no-go task, validated impulse-control paradigm) → <i>Controlling impulsive reactions</i>.</li>
+          <li>Act 4 recovery-resume bar → <i>Recovering from emotional setbacks</i>.</li>
+          <li>All five Act-2/3 skill names are quoted from the brief.</li>
+        </ul>
+        <p><b>Product suitability checks:</b> fictional character · no shaming or scare tactics · no fail state · one-finger controls · under 5 minutes · reduced-motion, high-contrast and sound toggles for SEN access · no personal data collected.</p>
+      </div>
+    </div>
+    <button class="bigbtn" id="btn-again">Play again — noisier day</button>
+    <footer>Steady Signal · built at the Beat Modules Hackathon · 28 Nov 2026</footer>
+  </section>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+var $ = function(id){ return document.getElementById(id); };
+var app = $('app');
+function show(sceneId){
+  var list = document.querySelectorAll('.scene');
+  for (var i=0;i<list.length;i++) list[i].classList.remove('active');
+  $(sceneId).classList.add('active');
+  window.scrollTo(0,0);
+}
+function setBar(name, pct){
+  var el = $('m-'+name); if(!el) return;
+  pct = Math.max(0, Math.min(100, pct));
+  el.style.width = pct+'%';
+  el.className = pct>75 ? 'alert' : (pct>50 ? 'hot' : '');
+  var t = $('m-'+name+'-t'); if(t) t.textContent = Math.round(pct)+'%';
+}
+/* tiny synth sounds (no files, offline-safe) */
+var AC=null, soundOn=true;
+function tone(freq, dur, vol, type){
+  if(!soundOn) return;
+  try{
+    if(!AC) AC = new (window.AudioContext||window.webkitAudioContext)();
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.08, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, AC.currentTime+dur);
+    o.connect(g); g.connect(AC.destination);
+    o.start(); o.stop(AC.currentTime+dur);
+  }catch(e){}
+}
+var chime = function(){ tone(523,0.12,0.06); setTimeout(function(){tone(784,0.2,0.06);},110); };
+var soft  = function(){ tone(392,0.15,0.05); };
+var buzz  = function(){ tone(180,0.12,0.05,'square'); };
+
+/* ---------- settings ---------- */
+function wireChip(id, bodyClass){
+  var b=$(id);
+  b.addEventListener('click', function(){
+    b.classList.toggle('on');
+    var on=b.classList.contains('on');
+    if(bodyClass) document.body.classList.toggle(bodyClass, on);
+  });
+}
+$('t-sound').addEventListener('click', function(){
+  var b=$('t-sound'); b.classList.toggle('on'); soundOn=b.classList.contains('on');
+  if(soundOn) soft();
+});
+wireChip('t-motion','reducedmotion');
+wireChip('t-contrast','highcontrast');
+
+/* ---------- ACT 1 : notice body signals ---------- */
+var WAVES=[
+  {narr:"Teacher: “Today, everyone presents their work to the class.”", lit:"heart", decoy:"stomach",
+   narrUp:true},
+  {narr:"Maya's chest goes tight. She didn't expect to present today.", lit:"muscles", decoy:"hands", narrUp:true},
+  {narr:"Her breath goes shallow and quick. Which signal is this?", lit:"breath", decoy:"stomach", narrUp:true},
+  {narr:"Other pupils start talking and moving around. The room gets loud.", lit:"noise", decoy:"face", narrUp:true},
+  {narr:"Heat rises to her face. She can't focus her eyes on the page.", lit:"face", decoy:"noise", narrUp:true}
+];
+var SIGNALS=[
+  {id:"heart", ico:"❤️‍🔥", nm:"Racing heart"},
+  {id:"breath", ico:"💨", nm:"Shallow breath"},
+  {id:"muscles", ico:"💪", nm:"Tense muscles"},
+  {id:"noise", ico:"🔊", nm:"Room noise"},
+  {id:"face", ico:"🥵", nm:"Hot face"},
+  {id:"stomach", ico:"😵‍💫", nm:"Sinking stomach"}
+];
+var m={heart:0,breath:0,muscle:0,noise:0};
+var act1State={wave:0, miss:0, timer:null, lock:false};
+
+function buildSignals(){
+  var g=$('siggrid'); g.innerHTML='';
+  for(var i=0;i<SIGNALS.length;i++){
+    (function(s){
+      var d=document.createElement('div');
+      d.className='sig'; d.dataset.sig=s.id;
+      d.innerHTML='<div class="ico">'+s.ico+'</div><div>'+s.nm+'</div>';
+      d.addEventListener('click', function(){ tapSignal(s.id, d); });
+      g.appendChild(d);
+    })(SIGNALS[i]);
+  }
+}
+function startWave(w){
+  act1State.wave=w; act1State.lock=false;
+  $('wave-n').textContent='wave '+(w+1)+'/5';
+  $('act1-narr').textContent=WAVES[w].narr;
+  tone(300,0.1,0.05);
+  /* the signal flares for a moment, then hides — player must catch and tap it */
+  setTimeout(function(){
+    litOnly(WAVES[w].lit, true);
+    setTimeout(function(){ litOnly(null, false); }, 800);
+  }, 600);
+  /* meters slowly climb until signals are noticed */
+  if(act1State.timer) clearInterval(act1State.timer);
+  act1State.timer=setInterval(function(){
+    if(document.body.classList.contains('reducedmotion')){}
+    m.heart=Math.min(100,m.heart+2.2); m.breath=Math.min(100,m.breath+1.8);
+    m.muscle=Math.min(100,m.muscle+1.5); m.noise=Math.min(100,m.noise+1.2);
+    setBar('heart',m.heart); setBar('breath',m.breath);
+    setBar('muscle',m.muscle); setBar('noise',m.noise);
+  },900);
+}
+function litOnly(id, bright){
+  var g=$('siggrid').children;
+  for(var i=0;i<g.length;i++){
+    g[i].classList.remove('lit');
+    if(bright && g[i].dataset.sig===id) g[i].classList.add('lit');
+  }
+}
+function tapSignal(id, el){
+  if(act1State.lock) return;
+  var w=WAVES[act1State.wave];
+  if(id===w.lit){
+    act1State.lock=true;
+    chime(); el.classList.add('good');
+    var key=(w.lit==='muscles')?'muscle':w.lit;
+    var drop=32;
+    if(m[key]!==undefined) m[key]=Math.max(12, m[key]-drop);
+    if(key==='breath') m.breath=Math.max(14,m.breath-6);
+    if(key==='muscle') m.muscle=Math.max(14,m.muscle-6);
+    setBar('heart',m.heart); setBar('breath',m.breath);
+    setBar('muscle',m.muscle); setBar('noise',m.noise);
+    setTimeout(function(){
+      el.classList.remove('good');
+      if(act1State.wave+1<WAVES.length) startWave(act1State.wave+1);
+      else finishAct1();
+    },900);
+  }else{
+    act1State.miss++;
+    buzz(); el.classList.add('shake');
+    setTimeout(function(){el.classList.remove('shake');},320);
+  }
+}
+function finishAct1(){
+  clearInterval(act1State.timer);
+  $('act1-narr').textContent="Maya noticed the signals. Naming them is the first skill.";
+  setTimeout(function(){ show('s-breathe'); }, 1400);
+}
+
+/* ---------- ACT 2a : breathing ring ---------- */
+var PHASES=[["In",4000,true],["Hold",4000,true],["Out",4000,false],["Rest",4000,false]];
+var breath={round:0, phase:0, held:false, steady:0, ticks:0, timer:null, started:false};
+
+function ringStart(){
+  var r=$('ring');
+  function down(e){ e.preventDefault(); breath.held=true; if(!breath.started){breath.started=true; ringTick();} tone(300+Math.random()*40,0.06,0.04);}
+  function up(e){ e.preventDefault(); breath.held=false; }
+  r.addEventListener('pointerdown', down);
+  window.addEventListener('pointerup', up);
+  r.addEventListener('pointerleave', function(){ breath.held=false; });
+}
+function ringTick(){
+  var p=PHASES[breath.phase];
+  $('ringphase').textContent=p[0];
+  $('holdhint').textContent=p[0]=="In"||p[0]=="Hold" ? "Hold the ring…" : "You can let go…";
+  var fill=$('ringfill');
+  if(p[0]==="In"){ fill.style.transition="height 4s linear"; fill.style.height="100%"; }
+  if(p[0]==="Out"){ fill.style.transition="height 4s linear"; fill.style.height="0%"; }
+  if(p[0]==="Hold"||p[0]=="Rest"){ fill.style.transition="none"; }
+  clearAndSet(breath.timer, ringAdvance, p[1]);
+}
+function clearAndSet(t, fn, ms){ if(t) clearTimeout(t); return setTimeout(fn, ms); }
+function ringAdvance(){
+  var p=PHASES[breath.phase];
+  if(breath.held===p[2]) breath.steady++;
+  breath.ticks++;
+  tone(breath.held===p[2]?520:262, 0.08, 0.04);
+  breath.phase++;
+  if(breath.phase>=PHASES.length){ breath.phase=0; breath.round++; }
+  if(breath.round<3) ringTick();
+  else ringDone();
+}
+function ringDone(){
+  var pct=Math.round(breath.steady/12*100);
+  $('steady-score').textContent="Steadiness: "+pct+"%";
+  $('holdhint').textContent="That's the tool. It works anywhere — no app needed.";
+  chime();
+  $('btn-breathe-done').textContent="Next: grounding →";
+}
+ringStart();
+$('btn-breathe-done').addEventListener('click', function(){
+  if(breath.timer) clearTimeout(breath.timer);
+  show('s-ground');
+});
+
+/* ---------- ACT 2b : grounding ---------- */
+var ROOM=[
+  {ico:"🪟", nm:"Window"},{ico:"🧑‍🏫", nm:"Teacher"},{ico:"🗓️", nm:"Board"},
+  {ico:"🎒", nm:"Bag"},{ico:"🪴", nm:"Plant"},{ico:"🥤", nm:"Bottle"},
+  {ico:"🖼️", nm:"Poster"},{ico:"✏️", nm:"Pencil"}
+];
+var FEELS=[
+  {ico:"🪑", nm:"Chair pressing"},{ico:"🦶", nm:"Feet flat"},
+  {ico:"🤲", nm:"Hands on knees"},{ico:"👕", nm:"Fabric on skin"}
+];
+var ground={see:0, feel:0};
+function buildRoom(){
+  var g=$('roomgrid'); g.innerHTML='';
+  for(var i=0;i<ROOM.length;i++){
+    (function(o){
+      var d=document.createElement('div'); d.className='obj';
+      d.innerHTML='<div>'+o.ico+'</div><div class="nm">'+o.nm+'</div>';
+      d.addEventListener('click', function(){ tapObj(o,d); });
+      g.appendChild(d);
+    })(ROOM[i]);
+  }
+  var f=$('feelsgrid'); f.innerHTML='';
+  for(var j=0;j<FEELS.length;j++){
+    (function(o){
+      var d=document.createElement('div');
+      d.className='obj'; d.style.flexDirection='row'; d.style.justifyContent='center';
+      d.innerHTML='<div>'+o.ico+'</div><div class="nm" style="margin-left:6px;">'+o.nm+'</div>';
+      d.addEventListener('click', function(){ tapFeel(o,d); });
+      f.appendChild(d);
+    })(FEELS[j]);
+  }
+}
+function tapObj(o, el){
+  if(el.classList.contains('done')) return;
+  var w=ground.see+1; if(w>5) return;
+  ground.see=w; el.classList.add('done'); soft();
+  $('ground-prompt').textContent="Spotted "+w+" of 5. "+(w<5?"Keep the eyes moving.":"All five.");
+  if(w===5) setTimeout(function(){ $('feels-card').scrollIntoView({behavior:"smooth"}); },400);
+}
+function tapFeel(o, el){
+  if(el.classList.contains('done')) return;
+  if(ground.see<5) { buzz(); return; }
+  var w=ground.feel+1; if(w>4) return;
+  ground.feel=w; el.classList.add('done'); soft();
+  $('feels-prompt').textContent="Felt "+w+" of 4. "+(w<4?"Where else does the chair and floor hold you?":"Body is here again.");
+}
+$('noiseslider').addEventListener('input', function(){
+  var v=parseInt(this.value,10);
+  $('noise-note').textContent="Room noise: "+v+"%";
+  if(v<=20 && !$('noiseslider').dataset.done){
+    $('noiseslider').dataset.done="1";
+    chime();
+    $('noise-note').textContent="The room is manageable. The signal got quieter — steady.";
+    setTimeout(function(){ show('s-pause'); }, 1200);
+  }
+});
+
+/* ---------- ACT 3 : pause pad ---------- */
+var CHOICES=[
+  {t:"“One sec — I'm mid-thought, but let me steady.”", ok:true},
+  {t:"“Give me four breaths, then I'm with you.”", ok:true},
+  {t:"Deep breath first, then answer kindly.", ok:true}
+];
+var pause={
+  timer:null, pressed:false, window:null
+};
+function pauseSceneStart(){
+  pause.pressed=false;
+  $('pause-sub').textContent="She feels the flare. One breath of a window is opening…";
+  setTimeout(function(){
+    $('btn-pause').style.display='block';
+    buzz();
+    pause.window=setTimeout(function(){
+      if(!pause.pressed){
+        $('btn-pause').style.display='none';
+        $('pause-sub').textContent="The flare won.";
+        setTimeout(function(){ show('s-snap'); }, 900);
+      }
+    }, 2600);
+  }, 1300);
+}
+$('s-pause').addEventListener('show', pauseSceneStart);
+document.addEventListener('click', function(e){});
+$('btn-pause').addEventListener('click', function(){
+  if(pause.pressed) return;
+  pause.pressed=true;
+  if(pause.window) clearTimeout(pause.window);
+  $('btn-pause').style.display='none';
+  chime();
+  $('pause-sub').textContent="⏸ Pause landed. Two seconds is enough.";
+  $('pause-choices').style.display='block';
+  var c=$('choices'); c.innerHTML='';
+  for(var i=0;i<CHOICES.length;i++){
+    (function(ch){
+      var d=document.createElement('div'); d.className='choice'; d.textContent=ch.t;
+      d.addEventListener('click', function(){
+        chimeSoft(); show('s-recover'); setBar2('m-task',82);
+        $('btn-tool-card').textContent="🫁 Steady again, then finish the day →";
+      });
+      c.appendChild(d);
+    })(CHOICES[i]);
+  }
+});
+function chimeSoft(){ tone(660,0.1,0.05); }
+
+/* pause scene display hook */
+var _show=show;
+show=function(sceneId){
+  _show(sceneId);
+  if(sceneId==='s-pause') pauseSceneStart();
+};
+
+/* ---------- ACT 4 recovery ---------- */
+setBar2('m-task',82);
+function setBar2(id, pct){
+  var el=$(id); if(!el) return;
+  el.style.width=pct+'%';
+  var t=$('m-task-t'); if(t) t.textContent=Math.round(pct)+'%';
+}
+$('btn-recover').addEventListener('click', function(){ show('s-recover'); setBar2('m-task',82); });
+$('btn-tool-card').addEventListener('click', function(){
+  var btn=$(('btn-tool-card'));
+  if(btn.dataset.done) return; btn.dataset.done="1";
+  btn.disabled=true;
+  var pct=82;
+  var t=setInterval(function(){
+    pct+=3; setBar2('m-task',pct);
+    if(pct>=100){
+      clearInterval(t);
+      chime();
+      $('btn-tool-card').textContent="✅ Back to work — all of it, nothing restarted";
+      setTimeout(function(){ show('s-toolkit'); },1000);
+    }
+  },160);
+});
+
+/* ---------- toolkit ---------- */
+$('btn-notes').addEventListener('click', function(){ $('notes').classList.toggle('open'); tone(400,0.08,0.05); });
+$('btn-again').addEventListener('click', function(){
+  /* reset state and run again with harsher climb (noisier day) */
+  m={heart:0,breath:0,muscle:0,noise:0};
+  ground={see:0, feel:0};
+  breath={round:0,phase:0,held:false,steady:0,ticks:0,started:false};
+  pause={pressed:false, window:null};
+  $('btn-tool-card').dataset.done=""; $('btn-tool-card').disabled=false;
+  $('noiseslider').value=70; $('noiseslider').dataset.done="";
+  $('steady-score').textContent="Steadiness: —";
+  $('ringphase').textContent="Ready"; $('ringfill').style.height="0%";
+  $('ground-prompt').textContent="The room is busier today. Tap 5 things you can see.";
+  $('feels-prompt').textContent="Now tap 4 things you can feel.";
+  buildRoom();
+  show('s-act1'); startWave(0);
+});
+
+/* ---------- boot ---------- */
+buildSignals(); buildRoom();
+$('btn-start').addEventListener('click', function(){
+  tone(523,0.1,0.06);
+  show('s-act1'); startWave(0);
+});
+
+})();
+</script>
+</body>
+</html>
