@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  MANAGING MAYA — Scenario 1 · The Surprise Presentation (Breathing Beacon)
+  Standalone single file. Illustrated classroom, slow and clearly-labelled animations.
+  Script: announcement → Maya notices her signals → 2 guided breaths
+          (press-hold while the ring grows = IN, release while it shrinks = OUT)
+          → "I'm nervous. I can start with my first sentence."
+  Assets (repo): maya.jpg (portrait crop), inhale-exhale.png (IN/OUT faces).
+-->
+<title>Managing Maya · The Surprise Presentation</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bangers&family=Caveat:wght@500;700&family=Poppins:wght@600;700;800&display=swap">
+<style>
+:root{
+  --frame:#0b1330; --card:#1b2557; --ink:#e9eeff; --soft:#a8b6ea;
+  --royal:#ffcb05; --cta:#e3350d; --cta-shadow:#7f1c05; --gold:#ffcb05;
+  --red:#e3350d; --calm:#4caf6d; --amber:#f6d743; --alert:#e3350d;
+  --bubble:#f7f9ff; --shadow:4px 4px 0 rgba(4,8,26,.9);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--frame);color:var(--ink);
+  font-family:'Fredoka','Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px 34px;user-select:none;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);padding:16px;position:relative;}
+.pill{font-family:'Poppins',sans-serif;font-size:11px;font-weight:800;letter-spacing:.4px;background:var(--gold);color:#000;border:2px solid #000;border-radius:0;padding:4px 9px;box-shadow:3px 3px 0 rgba(0,0,0,.5);display:inline-block;}
+.pill.dim{opacity:.6;}
+.chip{font-family:'Poppins',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;border-radius:4px;padding:4px 9px;display:inline-block;border:2px solid var(--ink);}
+.chip.red{background:var(--red);color:#fff;border-color:#7f1c05;}
+.chip.navy{background:#2a75bb;color:#fff;border-color:#a9c8f2;}
+h1,h2,p{margin:0;}
+h1.display{font-family:'Bangers','Fredoka',impact,sans-serif;font-weight:400;color:var(--royal);letter-spacing:2px;text-shadow:3px 3px 0 rgba(227,53,13,.45);text-transform:uppercase;text-wrap:balance;font-size:32px;}
+.script{font-family:'Caveat',cursive;color:#ff9ec6;}
+.muted{color:var(--soft);}
+.small{font-size:13.5px;}
+button{font:inherit;cursor:pointer;}
+button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
+.cta{display:block;width:100%;background:var(--cta);color:#fff;font-family:'Poppins',sans-serif;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;border:2px solid var(--ink);border-radius:8px;padding:14px;box-shadow:4px 4px 0 var(--cta-shadow),var(--shadow);margin-top:12px;}
+.cta:active{transform:translate(2px,2px);}
+.chipbtn{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;box-shadow:2px 2px 0 rgba(4,8,26,.85);}
+.tape{position:absolute;top:-12px;left:26px;width:92px;height:24px;z-index:3;transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,#e3350d 0 8px,#f7f9ff 8px 16px);
+  border-left:2px solid rgba(127,28,5,.6);border-right:2px solid rgba(127,28,5,.6);}
+
+/* ================= CLASSROOM SCENE ================= */
+.scene{position:relative;height:400px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#f6efe2;}
+.scene *{position:absolute;}
+/* floor: green tiles */
+.floor{inset:auto 0 0 0;height:38%;
+  background:
+   repeating-linear-gradient(90deg,transparent 0 58px,rgba(31,61,45,.25) 58px 60px),
+   repeating-linear-gradient(0deg,transparent 0 34px,rgba(31,61,45,.25) 34px 36px),
+   #7fa46f;}
+/* walls */
+.wall{inset:0 0 auto 0;height:62%;background:
+  linear-gradient(180deg,#efe6d4 0 78%,#c9b694 78% 82%,#f6efe2 82%);}
+/* skirting + ceiling strip */
+.ceiling{left:0;right:0;top:0;height:9%;background:#dfe3e6;border-bottom:3px solid #aab3ba;}
+/* window with sky */
+.window{left:4%;top:16%;width:150px;height:150px;background:#8ecae6;border:8px solid #e9e2cf;box-shadow:inset 0 0 0 3px #b98d4e;}
+.window::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:7px;background:#b98d4e;transform:translateX(-50%);}
+.window::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 25% 30%,#ffffff55 0 22px,transparent 24px),
+  linear-gradient(180deg,#8ecae6 0 55%,#bde3f2 55% 72%,#6aa84f 72% 100%);}
+/* clock */
+.clock{left:44%;top:12%;width:46px;height:46px;border-radius:50%;background:#fdfaf2;border:5px solid #b98d4e;box-shadow:0 2px 0 rgba(0,0,0,.25);}
+.clock i{position:absolute;left:50%;top:50%;width:2px;height:14px;background:#333;transform-origin:50% 100%;transform:translate(-50%,-100%);}
+.clock i.a{transform:translate(-50%,-100%) rotate(300deg);}
+.clock i.b{transform:translate(-50%,-100%) rotate(0deg) scaleY(.72);}
+/* whiteboard */
+.board{left:24%;top:20%;width:280px;height:110px;background:#2f3b46;border:8px solid #b98d4e;box-shadow:0 3px 0 rgba(0,0,0,.3);}
+.board .writing{position:absolute;left:16px;top:20px;font-family:'Bangers',cursive;color:#f3f1e7;font-size:21px;letter-spacing:1.5px;opacity:.92;}
+.board .chalk{position:absolute;left:18px;bottom:14px;width:60px;height:8px;background:#f3f1e7;opacity:.5;border-radius:4px;}
+/* notice + map + cabinet */
+.notice{left:66%;top:24%;width:88px;height:74px;background:#d9c49a;border:6px solid #b98d4e;}
+.notice b{position:absolute;left:8px;top:6px;font-size:10px;color:#5a4632;letter-spacing:.5px;}
+.notice i{position:absolute;left:10px;right:10px;height:7px;background:#c9a86a;border-radius:3px;}
+.notice i:nth-of-type(1){top:30px;} .notice i:nth-of-type(2){top:44px;background:#e8d3a4;} .notice i:nth-of-type(3){top:58px;}
+.map{left:2%;top:22%;width:0;height:0;border:0;}
+.cabinet{left:3%;top:52%;width:110px;height:84px;background:#b5834f;border:3px solid #8a5f33;box-shadow:0 2px 0 rgba(0,0,0,.25);}
+.cabinet::before,.cabinet::after{content:"";position:absolute;top:8px;bottom:8px;width:40px;background:#c9975f;border:3px solid #8a5f33;}
+.cabinet::before{left:8px;} .cabinet::after{right:8px;}
+/* desks */
+.desk{height:30px;background:#b5834f;border:3px solid #8a5f33;box-shadow:0 3px 0 rgba(0,0,0,.22);}
+.desk .leg{position:absolute;left:16px;right:16px;top:100%;height:16px;background:#8a5f33;}
+.desk .book{position:absolute;top:-14px;width:34px;height:11px;background:#e7e2d3;border:2px solid #8a5f33;}
+.d1{left:2%;bottom:16%;width:150px;} .d1 .book{left:52px;}
+.d2{left:38%;bottom:7%;width:170px;} .d2 .book{left:62px;}
+.d3{left:72%;bottom:15%;width:150px;} .d3 .book{left:50px;}
+/* teacher at the board */
+.teacher{left:36%;top:34%;font-size:56px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));z-index:3;}
+/* MAYA at her desk (front crop of the character sheet, white killed by multiply) */
+.maya{left:44.5%;bottom:9%;width:118px;height:150px;background:#fff url('maya.jpg') no-repeat;
+  background-size:470px auto;background-position:-63px -45px;border-radius:8px;mix-blend-mode:multiply;
+  filter:drop-shadow(0 3px 4px rgba(60,50,30,.35));z-index:4;transition:left 2.4s ease;}
+.maya.up{left:49%;bottom:20%;} /* walks toward the front at the end */
+/* signal pips on Maya */
+.pip{font-size:26px;z-index:5;opacity:0;transform:scale(.4);transition:opacity .5s,transform .5s;}
+.pip.on{opacity:1;transform:scale(1);animation:pipfloat 2.2s ease-in-out infinite;}
+.pip.heart{left:calc(44.5% + 40px);bottom:calc(9% + 74px);}
+.pip.shoulder{left:calc(44.5% + 86px);bottom:calc(9% + 96px);}
+@keyframes pipfloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.08)}}
+/* speech bubbles */
+.talk{max-width:270px;padding:9px 13px;background:var(--bubble);color:#151b3f;border:2.5px solid #151b3f;border-radius:12px;font-size:15.5px;font-weight:600;z-index:6;box-shadow:3px 3px 0 rgba(0,0,0,.45);opacity:0;transform:scale(.7);transition:opacity .45s,transform .45s;}
+.talk.show{opacity:1;transform:scale(1);}
+.talk::after{content:"";position:absolute;left:26px;bottom:-11px;border:6px solid transparent;border-top-color:#151b3f;}
+.talk.t-teacher{left:50%;top:9%;font-size:17px;}
+.talk.t-maya{left:52%;bottom:34%;max-width:220px;}
+.talk.t-maya::after{left:34px;bottom:-11px;}
+.talk.t-final{left:52%;bottom:34%;max-width:220px;}
+/* applause */
+.claps{left:20%;top:16%;font-size:26px;letter-spacing:14px;opacity:0;transition:opacity .8s;z-index:5;}
+.claps.show{opacity:.95;animation:clapbob 1s ease-in-out infinite;}
+@keyframes clapbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ================= BEACON STAGE (clear, labelled) ================= */
+.beacon{z-index:7;left:0;right:0;top:0;bottom:0;pointer-events:none;}
+.beaconstage{position:relative;z-index:8;height:0;}
+/* instruction banner (DOM, under the scene) */
+.instr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;}
+/* the ring, drawn above Maya */
+.ringwrap{position:absolute;z-index:7;left:calc(44.5% + 24px);bottom:calc(16% + 118px);pointer-events:auto;}
+.ring{width:118px;height:118px;border-radius:50%;position:relative;margin:0 auto;
+  border:5px solid var(--gold);background:rgba(255,203,5,.14);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;
+  box-shadow:0 0 24px rgba(255,203,5,.35);touch-action:none;cursor:pointer;
+  transition:transform 4s linear, background-color .6s, border-color .6s;}
+.ring .lbl{font-family:'Poppins',sans-serif;font-weight:800;font-size:13px;letter-spacing:.6px;color:#151b3f;background:#fffdf2;border:2px solid #151b3f;border-radius:999px;padding:2px 10px;}
+.ring .face{width:66px;height:66px;border-radius:50%;border:3px solid #57a05a;background:#fff url('inhale-exhale.png') no-repeat 0 0;}
+.ring.out .face{background-position:-100px 0;border-color:#e59b3c;}
+.ring.grow2{transform:scale(1.62);background-color:rgba(255,203,5,.28);}
+.ring.hint-wob{animation:wob .4s;}
+@keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* breath pips */
+.pips{display:flex;gap:10px;justify-content:center;margin-top:12px;}
+.pips .slot{width:46px;height:26px;border:2.5px dashed var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-size:10px;font-weight:800;color:var(--soft);}
+.pips .slot.on{border-style:solid;border-color:var(--calm);background:rgba(76,175,109,.25);color:#fff;}
+/* tension meter chrome */
+.hud{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.hud .face{font-size:26px;}
+.hud .bar{flex:1;height:20px;border:2.5px solid var(--ink);border-radius:10px;background:#0c1233;overflow:hidden;position:relative;}
+.hud .bar i{position:absolute;left:0;top:0;bottom:0;width:30%;background:var(--calm);transition:width .5s,background-color .5s;}
+.hud .tval{font-family:'Poppins',sans-serif;font-weight:800;min-width:44px;text-align:right;font-variant-numeric:tabular-nums;}
+/* toggles + notes */
+.toggles{display:flex;gap:8px;flex-wrap:wrap;}
+.notes{display:none;margin-top:10px;border-top:2px dashed rgba(233,238,255,.35);padding-top:10px;}
+.notes.open{display:block;}
+.notes li{margin-bottom:6px;font-size:14px;}
+footer{text-align:center;font-family:'Caveat',cursive;font-size:17px;color:var(--soft);}
+[hidden]{display:none !important;}
+body.highcontrast{--card:#0d1330;--ink:#fff;--soft:#dfe6ff;}
+@media (prefers-reduced-motion:reduce){.pip.on,.claps.show{animation:none !important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="card" style="text-align:center;">
+    <div class="tape" aria-hidden="true"></div>
+    <span class="chip red" style="position:absolute;top:-13px;left:50%;transform:translateX(-50%);z-index:3;">Scenario 1 · Classroom · Breathing Beacon</span>
+    <br><br>
+    <h1 class="display">The Surprise Presentation</h1>
+    <p class="script" style="font-size:20px;">Managing Maya — watch the scene, then breathe with the ring</p>
+  </section>
+
+  <section class="card" style="padding:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <span class="chip navy">The classroom</span>
+      <div class="toggles">
+        <button class="chipbtn" id="t-sound" aria-pressed="true">🔊 Sound</button>
+        <button class="chipbtn" id="t-motion" aria-pressed="false">🌀 Reduced motion</button>
+        <button class="chipbtn" id="t-notes">🧑‍🏫 Teacher notes</button>
+      </div>
+    </div>
+    <div class="notes" id="notes">
+      <p style="margin-bottom:6px;font-family:'Special Elite',cursive;">mechanic → skill</p>
+      <ul style="margin:0;padding-left:18px;">
+        <li>A ring appears over Maya while she waits.</li>
+        <li><b>Press and hold</b> as it expands → guides her breathing <b>in</b>; <b>release</b> as it shrinks → guides her <b>out</b>.</li>
+        <li>Two gentle breaths complete the scenario → <i>Slow breathing</i>.</li>
+        <li>No fail state — missed timing just asks again, politely.</li>
+      </ul>
+    </div>
+
+    <div class="scene" id="scene" aria-label="Illustrated classroom with Maya at her desk">
+      <div class="wall"></div><div class="ceiling"></div><div class="floor"></div>
+      <div class="window"></div>
+      <div class="clock" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
+      <div class="board"><span class="writing">TODAY: PRESENTATIONS</span><span class="chalk"></span></div>
+      <div class="notice"><b>NOTICES</b><i></i><i></i><i></i></div>
+      <div class="cabinet"></div>
+      <div class="desk d1"><span class="leg"></span><span class="book"></span></div>
+      <div class="desk d2"><span class="leg"></span><span class="book"></span></div>
+      <div class="desk d3"><span class="leg"></span><span class="book"></span></div>
+      <div class="teacher" aria-hidden="true">👩‍🏫</div>
+      <div class="maya" id="maya" role="img" aria-label="Maya at her desk"></div>
+      <span class="pip heart" id="pip-h" aria-hidden="true">❤️</span>
+      <span class="pip shoulder" id="pip-s" aria-hidden="true">💪</span>
+      <div class="talk t-teacher" id="bub-t" role="status" aria-live="polite">Surprise! Everyone will present their work to the class today.</div>
+      <div class="talk t-maya" id="bub-m"></div>
+      <div class="talk t-final" id="bub-f"></div>
+      <div class="claps" id="claps" aria-hidden="true">👏👏👏</div>
+
+      <!-- breathing ring above Maya -->
+      <div class="ringwrap" id="ringwrap">
+        <div class="ring" id="ring" role="button" tabindex="0" aria-label="Breathing ring: press and hold while it grows, release while it shrinks">
+          <span class="face" id="ringface" aria-hidden="true"></span>
+          <span class="lbl" id="ringlbl">READY</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- instructions: slow and explicit -->
+    <div class="instr small muted" id="instr">
+      <span class="pill" style="transform:rotate(-2deg);">WATCH THE RING</span>
+      <span><b>Press &amp; hold</b> while it <b>grows</b> (breathe IN) · <b>Let go</b> while it <b>shrinks</b> (breathe OUT) · two gentle breaths</span>
+    </div>
+    <div class="hud">
+      <span class="face" id="face" aria-hidden="true">😟</span>
+      <span class="bar" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" aria-label="Tension level"><i id="tbar"></i></span>
+      <span class="tval" id="tval">55%</span>
+    </div>
+    <div class="pips" aria-label="breaths completed">
+      <span class="slot" id="s1">BREATH 1</span>
+      <span class="slot" id="s2">BREATH 2</span>
+    </div>
+    <button class="cta" id="btn-start">▶ Start the announcement</button>
+    <button class="cta" id="btn-again" style="margin-top:8px;" hidden>↻ Play it again</button>
+  </section>
+
+  <section class="card" id="endcard" hidden>
+    <div class="tape" aria-hidden="true"></div><br>
+    <h2 class="script" style="font-size:24px;">Maya raised her hand and began. 🎤</h2>
+    <p class="small muted" style="margin-top:4px;">Two gentle breaths lowered her tension — that's the whole skill: a pause you can take anywhere.</p>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+      <span class="pill" style="transform:rotate(-2deg);">+80 PTS ✦</span>
+      <span class="chip navy" style="margin-top:2px;">Skill learned: Slow breathing</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <p class="small muted" style="text-align:center;">More scenarios coming: <span class="pill dim">2 · Corridor</span> <span class="pill dim">3 · Homework</span> <span class="pill dim">4 · Canteen</span></p>
+  </section>
+
+  <footer>Managing Maya · Scenario 1 · Beat Modules hackathon, 28 Nov 2026</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+var S={soundOn:true,t:55,breaths:0};
+function tone(f,d,v,t){
+  if(!S.soundOn)return;
+  try{
+    S.ac=S.ac||new (window.AudioContext||window.webkitAudioContext)();
+    var o=S.ac.createOscillator(),g=S.ac.createGain();
+    o.type=t||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(v||0.07,S.ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,S.ac.currentTime+d);
+    o.connect(g);g.connect(S.ac.destination);o.start();o.stop(S.ac.currentTime+d);
+  }catch(e){}
+}
+var chime=function(){tone(523,0.12,0.06);setTimeout(function(){tone(784,0.22,0.06);},110);};
+var soft=function(){tone(392,0.15,0.05);};
+
+/* ---------- tension chrome ---------- */
+function hud(){
+  S.t=clamp(S.t,0,100);
+  var i=$('tbar');i.style.width=S.t+'%';
+  i.style.background=S.t<40?'var(--calm)':(S.t<75?'var(--amber)':'var(--alert)');
+  $('face').textContent=S.t<40?'🙂':(S.t<75?'😟':'😰');
+  $('tval').textContent=Math.round(S.t)+'%';
+  $('tbar').parentNode.setAttribute('aria-valuenow',Math.round(S.t));
+}
+
+/* ---------- story beats (slow, labelled) ---------- */
+var D=null;
+function say(el,text){ /* swap a bubble with a readable fade */
+  D&&D.classList.remove('show');
+  setTimeout(function(){D=el;el.textContent=text;el.classList.add('show');},260);
+}
+function beat1(){ // announcement
+  say($('bub-t'),'Surprise! Everyone will present their work to the class today.');
+  tone(300,0.1,0.05);
+  setTimeout(beat2,3400);
+}
+function beat2(){ // Maya notices signals
+  $('pip-h').classList.add('on');$('pip-s').classList.add('on');
+  S.t=62;hud();
+  say($('bub-m'),'“My heart is tapping… my shoulders are climbing.”');
+  setTimeout(startBeacon,3600);
+}
+function startBeacon(){
+  $('ringwrap').style.display='';
+  $('ringlbl').textContent='HOLD ME';
+  var hint=$('instr');
+  hint.innerHTML='<span class="pill" style="transform:rotate(-2deg);">BREATHE WITH MAYA</span> <span>Press & <b>hold</b> while the ring grows (IN) · <b>let go</b> while it shrinks (OUT)</span>';
+}
+
+/* ---------- the ring: hold = grow (IN), release = shrink (OUT) ---------- */
+var R={phase:'ready',held:false,armed:false,timer:null,done:0};
+var ring=$('ring');
+function phase(p){
+  R.phase=p;
+  var lbl=$('ringlbl'),f=$('ringface');
+  if(p==='in'){
+    ring.classList.add('grow2');ring.classList.remove('out');
+    lbl.textContent='BREATHE IN ✦ hold';f&&(f.style.backgroundPosition='0 0');
+    tone(392,0.08,0.04);
+    clearTimeout(R.timer);R.timer=setTimeout(function(){phase('top');},4000);
+  }else if(p==='top'){
+    lbl.textContent='HOLD …';
+    clearTimeout(R.timer);R.timer=setTimeout(function(){phase('out');},700);
+  }else if(p==='out'){
+    ring.classList.remove('grow2');ring.classList.add('out');
+    lbl.textContent='BREATHE OUT ✦ let go';
+    tone(294,0.1,0.04);
+    clearTimeout(R.timer);R.timer=setTimeout(function(){phase('missed');},4200);
+  }else if(p==='missed'){
+    /* kept holding through the whole shrink — ask again, gently */
+    R.armed=false;R.held=false;
+    lbl.textContent='Ready again…';ring.classList.remove('out','grow2');ring.classList.add('hint-wob');
+    setTimeout(function(){ring.classList.remove('hint-wob');},450);
+    soft();
+    clearTimeout(R.timer);R.timer=setTimeout(function(){startCycle();if(R.held)phase('in');},1400);
+  }
+}
+function startCycle(){ R.armed=false; ring.classList.remove('out'); }
+function down(){
+  R.held=true;
+  if(R.phase==='ready'||R.phase==='missed'||R.phase==='out'){ R.armed=(R.phase!=='out'); phase('in'); }
+  else if(R.phase==='out'){ /* early re-hold during shrink: restart in */ R.armed=true; phase('in'); }
+  tone(320,0.06,0.03);
+}
+function up(){
+  if(!R.held)return;R.held=false;
+  if(R.phase==='in'){
+    // released too early: gentle nudge
+    $('ringlbl').textContent='hold while it grows…';ring.classList.add('hint-wob');
+    setTimeout(function(){ring.classList.remove('hint-wob');},420);soft();
+  }else if(R.phase==='out'&&R.armed){
+    breathDone();
+  }else if(R.phase==='top'){
+    R.armed=true;phase('out'); // released just at the top — count as the out cue starting
+  }
+}
+function breathDone(){
+  R.done++;R.armed=false;
+  $('s'+R.done).classList.add('on');
+  S.t-=22;hud();chime();
+  if(R.done>=2){
+    $('ringlbl').textContent='STEADY ✦';ring.classList.remove('grow2','out');clearTimeout(R.timer);
+    finish();
+  }else{
+    $('ringlbl').textContent='one more…';
+    ring.classList.remove('grow2','out');
+    clearTimeout(R.timer);
+    setTimeout(function(){ if(R.held){phase('in');}else{R.phase='missed';phase('missed');} R.armed=false; },1200);
+    R.phase='ready';
+  }
+}
+ring.addEventListener('pointerdown',function(e){e.preventDefault();down();});
+ring.addEventListener('pointerup',up);
+ring.addEventListener('pointerleave',function(){up();R.held=false;});
+ring.addEventListener('pointercancel',function(){R.held=false;});
+ring.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();down();}});
+ring.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter'){up();}});
+
+/* ---------- finale ---------- */
+function finish(){
+  $('instr').innerHTML='<span class="pill" style="transform:rotate(-2deg);">STEADY</span> <span>The ring did its job — tension down, shoulders down. Ready.</span>';
+  setTimeout(function(){
+    say($('bub-t'),'“Thank you, Maya — you’re first.”');
+    setTimeout(function(){
+      say($('bub-f'),'“I’m nervous. I can start with my first sentence.”');
+      $('maya').classList.add('up');
+      $('claps').classList.add('show');
+      chime();
+      setTimeout(function(){
+        $('endcard').hidden=false;
+        $('endcard').scrollIntoView({behavior:'smooth'});
+      },3800);
+    },2800);
+  },1600);
+}
+
+/* ---------- boot ---------- */
+$('ringwrap').style.display='none';
+hud();
+$('btn-start').addEventListener('click',function(){
+  this.hidden=true;
+  try{S.ac=S.ac||new (window.AudioContext||window.webkitAudioContext)();S.ac.resume&&S.ac.resume();}catch(e){}
+  tone(523,0.1,0.06);
+  beat1();
+});
+$('btn-again').addEventListener('click',function(){
+  S.t=55;S.breaths=0;R.done=0;R.armed=false;R.held=false;R.phase='ready';
+  clearTimeout(R.timer);
+  ['s1','s2'].forEach(function(id){$(id).classList.remove('on');});
+  $('ring').classList.remove('grow2','out');$('ringlbl').textContent='HOLD ME';
+  $('maya').classList.remove('up');$('claps').classList.remove('show');
+  $('pip-h').classList.remove('on');$('pip-s').classList.remove('on');
+  $('endcard').hidden=true;$('btn-again').hidden=true;$('btn-start').hidden=false;
+  hud();window.scrollTo(0,0);
+});
+$('t-sound').addEventListener('click',function(){S.soundOn=!S.soundOn;this.setAttribute('aria-pressed',String(S.soundOn));if(S.soundOn)soft();});
+$('t-motion').addEventListener('click',function(){this.setAttribute('aria-pressed',String(document.body.classList.toggle('reducedmotion')));});
+$('t-notes').addEventListener('click',function(){$('notes').classList.toggle('open');});
+window.__sc1={st:function(){return S;},ringState:function(){return R;},start:beathack};
+function beathack(){beat1();}
+})();
+</script>
+</body>
+</html>
