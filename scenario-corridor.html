@@ -56,6 +56,18 @@ const rounds=[
  ['Breathe',1,'What can Maya notice about one breath?','Tap her nose or chest. Notice one breath at its own pace.',[
  ['nose','Nose','Air brushes the tip of my nose.'],['chest','Chest','My chest moves gently as I breathe.']]]
 ];const el=id=>document.getElementById(id);
+/* story continuity from Scenario 1 */
+(function(){
+ const bar=document.createElement('div');
+ bar.style.cssText='max-width:840px;margin:0 auto 12px;border:2px solid #e2dcc8;border-radius:10px;padding:9px 12px;font-family:Fredoka,system-ui,sans-serif;font-size:14.5px;background:#0f1729;color:#e9eeff;line-height:1.45;';
+ bar.setAttribute('role','status');bar.setAttribute('aria-live','polite');
+ bar.innerHTML='<b style="color:#ffcb05;font-family:Poppins,sans-serif;font-size:10px;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:2px;">Story</b><span id="storyx"></span>';
+ document.body.insertBefore(bar,document.body.firstChild);
+ const continuing=location.hash.indexOf('passed')>-1;
+ document.getElementById('storyx').textContent=continuing
+  ?'Maya’s first sentence is still in the air — and the bell goes. The corridor swallows everyone at once; she steps to the side and looks for steady ground.'
+  :'The bell goes. The corridor swallows everyone at once. Maya steps to the side and looks for steady ground.';
+})();
 let round=0;
 const noticed=new Set();
 function draw(message){
@@ -91,6 +103,16 @@ el('next').onclick=()=>{
  el('heading').textContent='“I can bring my attention back to what is happening around me.”';
  el('prompt').textContent='Maya noticed five sights, four sensations, three sounds, two scents and one breath.';
  el('note').textContent='Maya: “I can feel my feet on the tiles and decide where to go next.”';
+ const sx=document.getElementById('storyx');
+ if(sx)sx.textContent='Grounding learned. The corridor is just tiles and lockers now — and Maya knows how to find her ground anywhere. Next bell: the maths question waiting at home (Scenario 3).';
+ if(!el('back1')){
+  const link=document.createElement('a');
+  link.id='back1';link.href='scenario-classroom.html';
+  link.textContent='⟵ Back to Scenario 1 · Classroom';
+  link.setAttribute('aria-label','Back to scenario 1, the classroom');
+  link.style.cssText='display:inline-block;margin-top:12px;font-weight:600;text-decoration:none;border:2px solid currentColor;border-radius:999px;padding:7px 14px;';
+  el('next').insertAdjacentElement('afterend',link);
+ }
  el('next').textContent='Play again';
  }else{if(round===6)round=0;draw();}
  el('heading').focus();

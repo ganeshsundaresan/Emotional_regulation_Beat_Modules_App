@@ -476,6 +476,7 @@ body.highcontrast{--card:#0d1330;--ink:#fff;--soft:#dfe6ff;}
     </div>
     <button class="cta" id="btn-start">▶ Start the announcement</button>
     <button class="cta" id="btn-again" style="margin-top:8px;" hidden>↻ Play it again</button>
+    <button class="cta" id="btn-next" hidden>NEXT · SCENARIO 2 — THE CROWDED CORRIDOR →</button>
   </section>
 
   <section class="card" id="endcard" hidden>
@@ -496,7 +497,7 @@ body.highcontrast{--card:#0d1330;--ink:#fff;--soft:#dfe6ff;}
   </section>
 
   <section class="card">
-    <p class="small muted" style="text-align:center;">More scenarios coming: <span class="pill dim">2 · Corridor</span> <span class="pill dim">3 · Homework</span> <span class="pill dim">4 · Canteen</span></p>
+    <p class="small muted" style="text-align:center;">More scenarios coming: <a id="pill-corridor" class="pill dim" aria-disabled="true" style="text-decoration:none;">2 · Corridor</a> <span class="pill dim">3 · Homework</span> <span class="pill dim">4 · Canteen</span></p>
   </section>
 
   <footer>Managing Maya · Scenario 1 · Beat Modules hackathon, 28 Nov 2026</footer>
@@ -754,6 +755,9 @@ function showEnd(){
     }
   }
   $('endcard').hidden=false;
+  $('btn-next').hidden=false;
+  var pc=$('pill-corridor');
+  pc.classList.remove('dim');pc.setAttribute('aria-disabled','false');pc.href='scenario-corridor.html#passed';
   $('endcard').scrollIntoView({behavior:'smooth'});
 }
 
@@ -778,12 +782,14 @@ $('btn-again').addEventListener('click',function(){
   $('ring').classList.remove('grow2','out');$('ringlbl').textContent='HOLD ME';
   $('maya').classList.remove('up');$('claps').classList.remove('show');
   $('pip-h').classList.remove('on');$('pip-s').classList.remove('on');
-  $('endcard').hidden=true;$('btn-again').hidden=true;$('btn-start').hidden=false;
+  $('endcard').hidden=true;$('btn-again').hidden=true;$('btn-next').hidden=true;$('btn-start').hidden=false;
+  var pc=$('pill-corridor');pc.classList.add('dim');pc.setAttribute('aria-disabled','true');pc.removeAttribute('href');
   hud();story('b0');window.scrollTo(0,0);
 });
 $('t-sound').addEventListener('click',function(){S.soundOn=!S.soundOn;this.setAttribute('aria-pressed',String(S.soundOn));if(S.soundOn)soft();});
 $('t-motion').addEventListener('click',function(){this.setAttribute('aria-pressed',String(document.body.classList.toggle('reducedmotion')));});
 $('t-notes').addEventListener('click',function(){$('notes').classList.toggle('open');});
+$('btn-next').addEventListener('click',function(){location.href='scenario-corridor.html#passed';});
 /* self-containment: if the embedded art ever fails to render, swap to the CSS chibi */
 $('mayaimg').addEventListener('error',function(){
   this.hidden=true;document.getElementById('mayafallback').hidden=false;
