@@ -465,7 +465,6 @@ $('btn-start').addEventListener('click',function(){
   tone(523,0.1,0.06);
   beathack();
 });
-$('btn-next').addEventListener('click',function(){clearInterval(S.navT);location.href='scenario-canteen.html#passed';});
 $('t-sound').addEventListener('click',function(){S.soundOn=!S.soundOn;this.setAttribute('aria-pressed',String(S.soundOn));if(S.soundOn)soft();});
 $('t-motion').addEventListener('click',function(){this.setAttribute('aria-pressed',String(document.body.classList.toggle('reducedmotion')));});
 $('t-notes').addEventListener('click',function(){$('notes').classList.toggle('open');});
