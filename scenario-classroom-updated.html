@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="en">
+<!--
+  MANAGING MAYA — Scenario 1 · The Surprise Presentation (Breathing Beacon)
+  Standalone single file. Illustrated classroom, slow and clearly-labelled animations.
+  Script: announcement → Maya notices her signals → 2 guided breaths
+          (press-hold while the ring grows = IN, release while it shrinks = OUT)
+          → "I'm nervous. I can start with my first sentence."
+  Assets (repo): maya.jpg (portrait crop), inhale-exhale.png (IN/OUT faces).
+-->
+<title>Managing Maya · The Surprise Presentation</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bangers&family=Caveat:wght@500;700&family=Poppins:wght@600;700;800&display=swap">
+<style>
+:root{
+  --frame:#0b1330; --card:#1b2557; --ink:#e9eeff; --soft:#a8b6ea;
+  --royal:#ffcb05; --cta:#e3350d; --cta-shadow:#7f1c05; --gold:#ffcb05;
+  --red:#e3350d; --calm:#4caf6d; --amber:#f6d743; --alert:#e3350d;
+  --bubble:#f7f9ff; --shadow:4px 4px 0 rgba(4,8,26,.9);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--frame);color:var(--ink);
+  font-family:'Fredoka','Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px 34px;user-select:none;-webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:16px;}
+.card{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:var(--shadow);padding:16px;position:relative;}
+.pill{font-family:'Poppins',sans-serif;font-size:11px;font-weight:800;letter-spacing:.4px;background:var(--gold);color:#000;border:2px solid #000;border-radius:0;padding:4px 9px;box-shadow:3px 3px 0 rgba(0,0,0,.5);display:inline-block;}
+.pill.dim{opacity:.6;}
+.chip{font-family:'Poppins',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;border-radius:4px;padding:4px 9px;display:inline-block;border:2px solid var(--ink);}
+.chip.red{background:var(--red);color:#fff;border-color:#7f1c05;}
+.chip.navy{background:#2a75bb;color:#fff;border-color:#a9c8f2;}
+h1,h2,p{margin:0;}
+h1.display{font-family:'Bangers','Fredoka',impact,sans-serif;font-weight:400;color:var(--royal);letter-spacing:2px;text-shadow:3px 3px 0 rgba(227,53,13,.45);text-transform:uppercase;text-wrap:balance;font-size:32px;}
+.script{font-family:'Caveat',cursive;color:#ff9ec6;}
+.muted{color:var(--soft);}
+.small{font-size:13.5px;}
+button{font:inherit;cursor:pointer;}
+button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
+.cta{display:block;width:100%;background:var(--cta);color:#fff;font-family:'Poppins',sans-serif;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;border:2px solid var(--ink);border-radius:8px;padding:14px;box-shadow:4px 4px 0 var(--cta-shadow),var(--shadow);margin-top:12px;}
+.cta:active{transform:translate(2px,2px);}
+.chipbtn{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;box-shadow:2px 2px 0 rgba(4,8,26,.85);}
+.tape{position:absolute;top:-12px;left:26px;width:92px;height:24px;z-index:3;transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,#e3350d 0 8px,#f7f9ff 8px 16px);
+  border-left:2px solid rgba(127,28,5,.6);border-right:2px solid rgba(127,28,5,.6);}
+
+/* ================= CLASSROOM SCENE ================= */
+.scene{position:relative;height:400px;border:2px solid var(--ink);border-radius:12px;overflow:hidden;box-shadow:var(--shadow);background:#f6efe2;}
+.scene *{position:absolute;}
+/* floor: green tiles */
+.floor{inset:auto 0 0 0;height:38%;
+  background:
+   repeating-linear-gradient(90deg,transparent 0 58px,rgba(31,61,45,.25) 58px 60px),
+   repeating-linear-gradient(0deg,transparent 0 34px,rgba(31,61,45,.25) 34px 36px),
+   #7fa46f;}
+/* walls */
+.wall{inset:0 0 auto 0;height:62%;background:
+  linear-gradient(180deg,#efe6d4 0 78%,#c9b694 78% 82%,#f6efe2 82%);}
+/* skirting + ceiling strip */
+.ceiling{left:0;right:0;top:0;height:9%;background:#dfe3e6;border-bottom:3px solid #aab3ba;}
+/* window with sky */
+.window{left:4%;top:16%;width:150px;height:150px;background:#8ecae6;border:8px solid #e9e2cf;box-shadow:inset 0 0 0 3px #b98d4e;}
+.window::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:7px;background:#b98d4e;transform:translateX(-50%);}
+.window::after{content:"";position:absolute;inset:0;background:
+  radial-gradient(circle at 25% 30%,#ffffff55 0 22px,transparent 24px),
+  linear-gradient(180deg,#8ecae6 0 55%,#bde3f2 55% 72%,#6aa84f 72% 100%);}
+/* clock */
+.clock{left:44%;top:12%;width:46px;height:46px;border-radius:50%;background:#fdfaf2;border:5px solid #b98d4e;box-shadow:0 2px 0 rgba(0,0,0,.25);}
+.clock i{position:absolute;left:50%;top:50%;width:2px;height:14px;background:#333;transform-origin:50% 100%;transform:translate(-50%,-100%);}
+.clock i.a{transform:translate(-50%,-100%) rotate(300deg);}
+.clock i.b{transform:translate(-50%,-100%) rotate(0deg) scaleY(.72);}
+/* whiteboard */
+.board{left:24%;top:20%;width:280px;height:110px;background:#2f3b46;border:8px solid #b98d4e;box-shadow:0 3px 0 rgba(0,0,0,.3);}
+.board .writing{position:absolute;left:16px;top:20px;font-family:'Bangers',cursive;color:#f3f1e7;font-size:21px;letter-spacing:1.5px;opacity:.92;}
+.board .chalk{position:absolute;left:18px;bottom:14px;width:60px;height:8px;background:#f3f1e7;opacity:.5;border-radius:4px;}
+/* notice + map + cabinet */
+.notice{left:66%;top:24%;width:88px;height:74px;background:#d9c49a;border:6px solid #b98d4e;}
+.notice b{position:absolute;left:8px;top:6px;font-size:10px;color:#5a4632;letter-spacing:.5px;}
+.notice i{position:absolute;left:10px;right:10px;height:7px;background:#c9a86a;border-radius:3px;}
+.notice i:nth-of-type(1){top:30px;} .notice i:nth-of-type(2){top:44px;background:#e8d3a4;} .notice i:nth-of-type(3){top:58px;}
+.map{left:2%;top:22%;width:0;height:0;border:0;}
+.cabinet{left:3%;top:52%;width:110px;height:84px;background:#b5834f;border:3px solid #8a5f33;box-shadow:0 2px 0 rgba(0,0,0,.25);}
+.cabinet::before,.cabinet::after{content:"";position:absolute;top:8px;bottom:8px;width:40px;background:#c9975f;border:3px solid #8a5f33;}
+.cabinet::before{left:8px;} .cabinet::after{right:8px;}
+/* desks */
+.desk{height:30px;background:#b5834f;border:3px solid #8a5f33;box-shadow:0 3px 0 rgba(0,0,0,.22);z-index:2;}
+.desk .leg{position:absolute;left:16px;right:16px;top:100%;height:16px;background:#8a5f33;}
+.desk .book{position:absolute;top:-14px;width:34px;height:11px;background:#e7e2d3;border:2px solid #8a5f33;}
+.d1{left:2%;bottom:16%;width:150px;} .d1 .book{left:52px;}
+.d2{left:38%;bottom:7%;width:170px;} .d2 .book{left:62px;}
+.d3{left:72%;bottom:15%;width:150px;} .d3 .book{left:50px;}
+/* teacher at the board */
+.teacher{left:35%;top:30%;font-size:72px;line-height:1;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3));z-index:3;}
+/* MAYA — embedded transparent PNG (official sheet cutout, inlined as data URI:
+   the file works opened alone, no external image needed).
+   Fallback: the pure-CSS chibi below, shown automatically if the img fails. */
+.mayawrap{left:46.5%;bottom:6%;width:64px;z-index:1;transition:left 2.4s ease,bottom 2.4s ease,transform 2.4s ease;}
+.mayawrap.up{left:30%;bottom:8%;transform:scale(1.05);} /* steps out to present */
+.mayawrap .mayart{position:absolute;left:0;bottom:0;width:64px;height:auto;display:block;}
+.maya{left:0;bottom:0;display:none;width:120px;height:182px;}
+.maya .hairback{position:absolute;left:16px;top:4px;width:88px;height:66px;background:#4a3226;border-radius:40px 40px 24px 24px;}
+.maya .head{position:absolute;left:27px;top:12px;width:66px;height:60px;background:#f5c9a6;border-radius:26px 26px 18px 18px;}
+.maya .fringe{position:absolute;left:22px;top:2px;width:76px;height:26px;background:#4a3226;border-radius:28px 28px 12px 12px;}
+.maya .eye{position:absolute;top:38px;width:9px;height:10px;background:#2d2118;border-radius:50%;}
+.maya .eye.l{left:16px;} .maya .eye.r{left:40px;}
+.maya .cheek{position:absolute;top:46px;width:11px;height:6px;background:#e8a47f;border-radius:50%;opacity:.85;}
+.maya .cheek.l{left:11px;} .maya .cheek.r{left:43px;}
+.maya .smile{position:absolute;left:26px;top:50px;width:14px;height:7px;border-bottom:2.5px solid #8a5a3a;border-radius:0 0 10px 10px;}
+.maya .jacket{position:absolute;left:27px;top:68px;width:66px;height:54px;background:#4a7db5;border-radius:14px 14px 7px 7px;}
+.maya .tee{position:absolute;left:46px;top:71px;width:28px;height:46px;background:#1f5f63;border-radius:7px;}
+.maya .arm{position:absolute;top:72px;width:14px;height:42px;background:#4a7db5;border-radius:7px;}
+.maya .arm.l{left:22px;transform:rotate(4deg);} .maya .arm.r{left:84px;transform:rotate(-4deg);}
+.maya .hand{position:absolute;bottom:-2px;width:12px;height:10px;background:#f5c9a6;border-radius:50%;}
+.maya .leg{position:absolute;top:120px;width:18px;height:46px;background:#17171b;border-radius:7px;}
+.maya .leg.l{left:43px;} .maya .leg.r{left:59px;}
+.maya .shoe{position:absolute;top:164px;width:24px;height:12px;background:#fdfdfb;border:2px solid #d9d4c8;border-radius:9px 9px 4px 4px;z-index:1;}
+.maya .shoe.l{left:39px;} .maya .shoe.r{left:57px;}
+.maya.up{left:34%;bottom:20%;transform:scale(1.07);} /* walks toward the board */
+.storybar{margin-top:10px;border:2px solid var(--ink);border-radius:10px;padding:9px 12px;
+  background:rgba(4,8,26,.5);font-size:14.5px;min-height:40px;color:var(--ink);}
+.storybar b{color:var(--gold);font-family:'Poppins',sans-serif;font-size:10px;letter-spacing:.6px;text-transform:uppercase;display:block;margin-bottom:2px;}
+.pitov{position:absolute;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;background:rgba(4,8,26,.9);color:#fff;text-align:center;padding:16px;}
+.pupil{position:absolute;font-size:34px;opacity:0;transition:opacity 1.2s;z-index:3;}
+.pupil.show{opacity:.95;}
+/* signal pips live INSIDE Maya's wrapper so they track her automatically */
+.pip{font-size:20px;line-height:1;z-index:5;opacity:0;transform:scale(.4);transition:opacity .5s,transform .5s;}
+.pip.on{opacity:1;transform:scale(1);animation:pipfloat 2.2s ease-in-out infinite;}
+.pip.heart{left:-8px;bottom:118px;}
+.pip.heart.on{animation:pipfloat 2.2s ease-in-out infinite, heartbeat 1s ease-in-out infinite;}
+.pip.shoulder{right:-10px;bottom:136px;}
+@keyframes heartbeat{0%,100%{transform:scale(1)}25%{transform:scale(1.35)}45%{transform:scale(1.08)}}
+@keyframes pipfloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.08)}}
+body.reducedmotion .pip{animation:none !important;}
+/* speech bubbles */
+.talk{max-width:270px;padding:9px 13px;background:var(--bubble);color:#151b3f;border:2.5px solid #151b3f;border-radius:12px;font-size:15.5px;font-weight:600;z-index:6;box-shadow:3px 3px 0 rgba(0,0,0,.45);opacity:0;transform:scale(.7);transition:opacity .45s,transform .45s;}
+.talk.show{opacity:1;transform:scale(1);}
+.talk::after{content:"";position:absolute;left:26px;bottom:-11px;border:6px solid transparent;border-top-color:#151b3f;}
+.talk.t-teacher{left:50%;top:9%;font-size:17px;}
+.talk.t-maya{left:52%;bottom:34%;max-width:220px;}
+.talk.t-maya::after{left:34px;bottom:-11px;}
+.talk.t-final{left:52%;bottom:34%;max-width:220px;}
+/* applause */
+.claps{left:22%;bottom:38%;font-size:26px;letter-spacing:14px;opacity:0;transition:opacity .8s;z-index:5;}
+.claps.show{opacity:.95;animation:clapbob 1s ease-in-out infinite;}
+@keyframes clapbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+
+/* ================= BEACON STAGE (clear, labelled) ================= */
+.beacon{z-index:7;left:0;right:0;top:0;bottom:0;pointer-events:none;}
+.beaconstage{position:relative;z-index:8;height:0;}
+/* instruction banner (DOM, under the scene) */
+.instr{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px;}
+/* the ring, drawn above Maya */
+.ringwrap{position:absolute;z-index:7;left:calc(46.5% - 13px);bottom:calc(6% + 196px);pointer-events:auto;}
+.ring{width:92px;height:92px;border-radius:50%;position:relative;margin:0 auto;
+  border:4px solid var(--gold);background:rgba(255,203,5,.14);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:1px;
+  box-shadow:0 0 24px rgba(255,203,5,.35);touch-action:none;cursor:pointer;
+  transition:transform 4s linear, background-color .6s, border-color .6s;}
+.ring .lbl{font-family:'Poppins',sans-serif;font-weight:800;font-size:10.5px;letter-spacing:.4px;color:#151b3f;background:#fffdf2;border:2px solid #151b3f;border-radius:999px;padding:2px 8px;}
+.ring .face{width:48px;height:48px;border-radius:50%;border:3px solid #57a05a;background:#fff url('data:image/png;base64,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') 0 0/96px auto no-repeat;}
+.ring.out .face{background-position:-48px 0;border-color:#e59b3c;}
+.ring.grow2{transform:scale(1.62);background-color:rgba(255,203,5,.28);}
+.ring.hint-wob{animation:wob .4s;}
+@keyframes wob{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+/* breath pips */
+.pips{display:flex;gap:10px;justify-content:center;margin-top:12px;}
+.pips .slot{width:46px;height:26px;border:2.5px dashed var(--ink);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:'Poppins',sans-serif;font-size:10px;font-weight:800;color:var(--soft);}
+.pips .slot.on{border-style:solid;border-color:var(--calm);background:rgba(76,175,109,.25);color:#fff;}
+.statsrow{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap;align-items:center;}
+.quests{display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap;}
+.quests .q{font-family:'Poppins',sans-serif;font-size:10px;font-weight:800;letter-spacing:.5px;border:2px solid var(--ink);border-radius:999px;padding:4px 10px;background:rgba(233,238,255,.08);color:var(--soft);}
+.quests .q.on{background:var(--calm);border-color:#0f3320;color:#0f3320;}
+.pop{position:absolute;z-index:9;font-family:'Poppins',sans-serif;font-weight:800;font-size:17px;color:var(--gold);text-shadow:2px 2px 0 rgba(0,0,0,.55);pointer-events:none;animation:popfloat 1.1s ease-out forwards;}
+.pop.perf{color:#fff;}
+@keyframes popfloat{0%{opacity:0;transform:translateY(8px) scale(.7)}18%{opacity:1;transform:translateY(0) scale(1.12)}100%{opacity:0;transform:translateY(-52px) scale(1)}}
+.ring.sparkle{box-shadow:0 0 0 7px rgba(255,203,5,.5),0 0 34px rgba(255,203,5,.65);border-color:#fff;}
+.stars{font-size:36px;letter-spacing:6px;filter:drop-shadow(3px 3px 0 rgba(227,53,13,.45));}
+.confetti{position:absolute;top:0;left:0;right:0;height:0;overflow:visible;pointer-events:none;z-index:5;}
+.confetti i{position:absolute;font-size:18px;opacity:0;animation:cf 2.6s ease-in forwards;}
+@keyframes cf{0%{opacity:1;transform:translateY(-6px) rotate(0)}100%{opacity:0;transform:translateY(230px) rotate(320deg)}}
+/* tension meter — 500px gradient pill (team mock), grey beyond the current level */
+.hud{display:flex;align-items:center;gap:12px;margin:14px auto 0;max-width:640px;width:100%;}
+.hud .face{font-size:26px;flex:none;}
+.hud .meter{flex:1;min-width:0;height:42px;border-radius:999px;border:2.5px solid var(--ink);
+  overflow:hidden;position:relative;box-shadow:var(--shadow);
+  background:linear-gradient(90deg,
+    #3fae4a 0 10%, #6cc24a 10% 20%, #a5d25a 20% 30%, #f2e04a 30% 40%, #f2b33d 40% 50%,
+    #f2953d 50% 60%, #f07325 60% 70%, #ee4f22 70% 80%, #d92b1f 80% 90%, #a01212 90% 100%);}
+/* grey cover peels back from the right as tension rises — the rainbow stays fixed */
+.hud .meter .rest{position:absolute;right:0;top:0;bottom:0;border-radius:inherit;
+  background:#b9bcc4;transition:width .5s;}
+.hud .meter .notch{position:absolute;top:-3px;bottom:-3px;left:55%;width:5px;background:#fff;
+  border:1.5px solid rgba(0,0,0,.45);border-radius:3px;transition:left .5s;}
+.hud .tcol{flex:none;text-align:right;}
+.hud .tval{font-family:'Poppins',sans-serif;font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;display:block;}
+.hud .tlab{font-family:'Poppins',sans-serif;font-size:9px;font-weight:800;letter-spacing:.6px;color:var(--soft);text-transform:uppercase;}
+/* toggles + notes */
+.toggles{display:flex;gap:8px;flex-wrap:wrap;}
+.notes{display:none;margin-top:10px;border-top:2px dashed rgba(233,238,255,.35);padding-top:10px;}
+.notes.open{display:block;}
+.notes li{margin-bottom:6px;font-size:14px;}
+footer{text-align:center;font-family:'Caveat',cursive;font-size:17px;color:var(--soft);}
+[hidden]{display:none !important;}
+body.highcontrast{--card:#0d1330;--ink:#fff;--soft:#dfe6ff;}
+@media (prefers-reduced-motion:reduce){.pip.on,.claps.show{animation:none !important;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section class="card" style="text-align:center;">
+    <div class="tape" aria-hidden="true"></div>
+    <span class="chip red" style="position:absolute;top:-13px;left:50%;transform:translateX(-50%);z-index:3;">Scenario 1 · Classroom · Breathing Beacon</span>
+    <br><br>
+    <h1 class="display">The Surprise Presentation</h1>
+    <p class="script" style="font-size:20px;">Managing Maya — watch the scene, then breathe with the ring</p>
+    <div class="statsrow">
+      <span class="pill" id="score">⭐ 0 PTS</span>
+      <span class="chip navy" id="streakchip" hidden>COMBO ×2 🔥</span>
+    </div>
+    <div class="quests" aria-label="quest progress">
+      <span class="q" id="q1">1 · WATCH 👀</span>
+      <span class="q" id="q2">2 · NOTICE 🫀</span>
+      <span class="q" id="q3">3 · BREATHE ×2 🫁</span>
+      <span class="q" id="q4">4 · PRESENT 🎤</span>
+    </div>
+  </section>
+
+  <section class="card" style="padding:12px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+      <span class="chip navy">The classroom</span>
+      <div class="toggles">
+        <button class="chipbtn" id="t-sound" aria-pressed="true">🔊 Sound</button>
+        <button class="chipbtn" id="t-motion" aria-pressed="false">🌀 Reduced motion</button>
+        <button class="chipbtn" id="t-notes">🧑‍🏫 Teacher notes</button>
+      </div>
+    </div>
+    <div class="notes" id="notes">
+      <p style="margin-bottom:6px;font-family:'Special Elite',cursive;">mechanic → skill</p>
+      <ul style="margin:0;padding-left:18px;">
+        <li>A ring appears over Maya while she waits.</li>
+        <li><b>Press and hold</b> as it expands → guides her breathing <b>in</b>; <b>release</b> as it shrinks → guides her <b>out</b>.</li>
+        <li>Two gentle breaths complete the scenario → <i>Slow breathing</i>.</li>
+        <li>No fail state — missed timing just asks again, politely.</li>
+      </ul>
+    </div>
+
+    <div class="scene" id="scene" aria-label="Illustrated classroom: Maya at her desk, teacher at the board">
+  <svg class="art" style="inset:0;width:100%;height:100%" viewBox="0 0 192 100" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="192" height="100" fill="#f2ca9b"/><rect x="0" y="0" width="192" height="3" fill="#ce997e"/><rect x="0" y="59" width="192" height="4" fill="#ce997e"/><rect x="0" y="63" width="192" height="37" fill="#d49b77"/><rect x="0" y="70" width="192" height="1" fill="#ac705b"/><rect x="0" y="81" width="192" height="1" fill="#ac705b"/><rect x="0" y="96" width="192" height="1" fill="#ac705b"/><rect x="7" y="10" width="20" height="33" fill="#ac705b"/><rect x="9" y="12" width="16" height="29" fill="#aad5cf"/><rect x="9" y="32" width="16" height="9" fill="#82a978"/><rect x="16" y="12" width="2" height="29" fill="#fff1cb"/><rect x="9" y="25" width="16" height="2" fill="#fff1cb"/><rect x="28" y="10" width="20" height="33" fill="#ac705b"/><rect x="30" y="12" width="16" height="29" fill="#aad5cf"/><rect x="30" y="32" width="16" height="9" fill="#82a978"/><rect x="37" y="12" width="2" height="29" fill="#fff1cb"/><rect x="30" y="25" width="16" height="2" fill="#fff1cb"/><rect x="5" y="43" width="45" height="2" fill="#fff1cb"/><rect x="68" y="9" width="83" height="39" fill="#ac705b"/><rect x="70" y="11" width="79" height="34" fill="#397e80"/><rect x="67" y="47" width="85" height="2" fill="#e6af65"/><text x="77" y="24" font-family="monospace" font-size="6" fill="#fff1cb">Show &amp; tell</text><rect x="77" y="30" width="29" height="1" fill="#a9cfba"/><rect x="77" y="35" width="19" height="1" fill="#a9cfba"/><rect x="136" y="45" width="6" height="1" fill="#fff1cb"/><rect x="161" y="15" width="17" height="22" fill="#ce997e"/><rect x="162" y="14" width="15" height="21" fill="#fff1cb"/><rect x="165" y="18" width="9" height="7" fill="#e6af65"/><rect x="165" y="28" width="9" height="1" fill="#397e80"/><rect x="165" y="31" width="6" height="1" fill="#397e80"/><g transform="translate(108 35)"><rect x="4" y="0" width="7" height="1" fill="#493041"/><rect x="2" y="1" width="11" height="2" fill="#493041"/><rect x="1" y="3" width="13" height="5" fill="#493041"/><rect x="2" y="8" width="11" height="2" fill="#493041"/><rect x="4" y="4" width="7" height="1" fill="#edac80"/><rect x="3" y="5" width="8" height="5" fill="#edac80"/><rect x="2" y="7" width="2" height="2" fill="#edac80"/><rect x="4" y="6" width="1" height="1" fill="#242438"/><rect x="5" y="10" width="5" height="2" fill="#edac80"/><rect x="3" y="12" width="9" height="2" fill="#927190"/><rect x="1" y="14" width="13" height="8" fill="#927190"/><rect x="6" y="12" width="3" height="9" fill="#fff1cb"/><rect x="1" y="21" width="3" height="2" fill="#edac80"/><rect x="11" y="21" width="3" height="2" fill="#edac80"/><rect x="4" y="22" width="7" height="2" fill="#242438"/><rect x="4" y="24" width="3" height="6" fill="#242438"/><rect x="8" y="24" width="3" height="6" fill="#242438"/><rect x="3" y="30" width="4" height="2" fill="#fff1cb"/><rect x="8" y="30" width="4" height="2" fill="#fff1cb"/><rect x="4" y="2" width="4" height="1" fill="#7d465c"/><rect x="0" y="16" width="6" height="5" fill="#ab6958"/></g><g transform="translate(26 46)"><g class="pupil" id="pu1"><rect x="4" y="0" width="7" height="1" fill="#493041"/><rect x="2" y="1" width="11" height="2" fill="#493041"/><rect x="1" y="3" width="13" height="5" fill="#493041"/><rect x="2" y="8" width="11" height="2" fill="#493041"/><rect x="4" y="4" width="7" height="1" fill="#edac80"/><rect x="3" y="5" width="8" height="5" fill="#edac80"/><rect x="2" y="7" width="2" height="2" fill="#edac80"/><rect x="4" y="6" width="1" height="1" fill="#242438"/><rect x="5" y="10" width="5" height="2" fill="#edac80"/><rect x="3" y="12" width="9" height="2" fill="#397e80"/><rect x="1" y="14" width="13" height="8" fill="#397e80"/><rect x="6" y="12" width="3" height="9" fill="#fff1cb"/><rect x="1" y="21" width="3" height="2" fill="#edac80"/><rect x="11" y="21" width="3" height="2" fill="#edac80"/><rect x="4" y="22" width="7" height="2" fill="#242438"/><rect x="4" y="24" width="3" height="6" fill="#242438"/><rect x="8" y="24" width="3" height="6" fill="#242438"/><rect x="3" y="30" width="4" height="2" fill="#fff1cb"/><rect x="8" y="30" width="4" height="2" fill="#fff1cb"/><rect x="4" y="2" width="4" height="1" fill="#7d465c"/></g></g><rect x="23" y="70" width="2" height="9" fill="#ac705b"/><rect x="43" y="70" width="2" height="9" fill="#ac705b"/><rect x="21" y="67" width="26" height="2" fill="#e6af65"/><rect x="21" y="69" width="26" height="3" fill="#ac705b"/><rect x="25" y="66" width="8" height="1" fill="#fff1cb"/><g transform="translate(154 48)"><g class="pupil" id="pu2"><rect x="4" y="0" width="7" height="1" fill="#946044"/><rect x="2" y="1" width="11" height="2" fill="#946044"/><rect x="1" y="3" width="13" height="5" fill="#946044"/><rect x="2" y="8" width="11" height="2" fill="#946044"/><rect x="4" y="4" width="7" height="1" fill="#edac80"/><rect x="3" y="5" width="8" height="5" fill="#edac80"/><rect x="2" y="7" width="2" height="2" fill="#edac80"/><rect x="4" y="6" width="1" height="1" fill="#242438"/><rect x="5" y="10" width="5" height="2" fill="#edac80"/><rect x="3" y="12" width="9" height="2" fill="#b66c66"/><rect x="1" y="14" width="13" height="8" fill="#b66c66"/><rect x="6" y="12" width="3" height="9" fill="#fff1cb"/><rect x="1" y="21" width="3" height="2" fill="#edac80"/><rect x="11" y="21" width="3" height="2" fill="#edac80"/><rect x="4" y="22" width="7" height="2" fill="#242438"/><rect x="4" y="24" width="3" height="6" fill="#242438"/><rect x="8" y="24" width="3" height="6" fill="#242438"/><rect x="3" y="30" width="4" height="2" fill="#fff1cb"/><rect x="8" y="30" width="4" height="2" fill="#fff1cb"/><rect x="4" y="2" width="4" height="1" fill="#7d465c"/></g></g><rect x="151" y="72" width="2" height="9" fill="#ac705b"/><rect x="171" y="72" width="2" height="9" fill="#ac705b"/><rect x="149" y="69" width="26" height="2" fill="#e6af65"/><rect x="149" y="71" width="26" height="3" fill="#ac705b"/><rect x="153" y="68" width="8" height="1" fill="#fff1cb"/><g transform="translate(128 65)"><g class="pupil" id="pu3"><rect x="4" y="0" width="7" height="1" fill="#493041"/><rect x="2" y="1" width="11" height="2" fill="#493041"/><rect x="1" y="3" width="13" height="5" fill="#493041"/><rect x="2" y="8" width="11" height="2" fill="#493041"/><rect x="4" y="4" width="7" height="1" fill="#edac80"/><rect x="3" y="5" width="8" height="5" fill="#edac80"/><rect x="2" y="7" width="2" height="2" fill="#edac80"/><rect x="4" y="6" width="1" height="1" fill="#242438"/><rect x="5" y="10" width="5" height="2" fill="#edac80"/><rect x="3" y="12" width="9" height="2" fill="#68789b"/><rect x="1" y="14" width="13" height="8" fill="#68789b"/><rect x="6" y="12" width="3" height="9" fill="#fff1cb"/><rect x="1" y="21" width="3" height="2" fill="#edac80"/><rect x="11" y="21" width="3" height="2" fill="#edac80"/><rect x="4" y="22" width="7" height="2" fill="#242438"/><rect x="4" y="24" width="3" height="6" fill="#242438"/><rect x="8" y="24" width="3" height="6" fill="#242438"/><rect x="3" y="30" width="4" height="2" fill="#fff1cb"/><rect x="8" y="30" width="4" height="2" fill="#fff1cb"/><rect x="4" y="2" width="4" height="1" fill="#7d465c"/></g></g><rect x="125" y="89" width="2" height="9" fill="#ac705b"/><rect x="145" y="89" width="2" height="9" fill="#ac705b"/><rect x="123" y="86" width="26" height="2" fill="#e6af65"/><rect x="123" y="88" width="26" height="3" fill="#ac705b"/><rect x="127" y="85" width="8" height="1" fill="#fff1cb"/><rect x="70" y="82" width="2" height="9" fill="#ac705b"/><rect x="88" y="82" width="2" height="9" fill="#ac705b"/><rect x="68" y="79" width="24" height="2" fill="#e6af65"/><rect x="68" y="81" width="24" height="3" fill="#ac705b"/><rect x="72" y="78" width="8" height="1" fill="#fff1cb"/><rect x="9" y="96" width="2" height="9" fill="#ac705b"/><rect x="34" y="96" width="2" height="9" fill="#ac705b"/><rect x="7" y="93" width="31" height="2" fill="#e6af65"/><rect x="7" y="95" width="31" height="3" fill="#ac705b"/><rect x="11" y="92" width="8" height="1" fill="#fff1cb"/><rect x="167" y="93" width="2" height="9" fill="#ac705b"/><rect x="192" y="93" width="2" height="9" fill="#ac705b"/><rect x="165" y="90" width="31" height="2" fill="#e6af65"/><rect x="165" y="92" width="31" height="3" fill="#ac705b"/><rect x="169" y="89" width="8" height="1" fill="#fff1cb"/></svg>
+
+  <!-- Maya overlays the artwork -->
+  <div class="mayawrap" id="maya" aria-label="Maya standing at her desk">
+    <img id="mayaimg" class="mayart" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNSAzMiIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cmVjdCB4PSI0IiB5PSIwIiB3aWR0aD0iNyIgaGVpZ2h0PSIxIiBmaWxsPSIjNDkzMDQxIi8+PHJlY3QgeD0iMiIgeT0iMSIgd2lkdGg9IjExIiBoZWlnaHQ9IjIiIGZpbGw9IiM0OTMwNDEiLz48cmVjdCB4PSIxIiB5PSIzIiB3aWR0aD0iMTMiIGhlaWdodD0iNSIgZmlsbD0iIzQ5MzA0MSIvPjxyZWN0IHg9IjIiIHk9IjgiIHdpZHRoPSIxMSIgaGVpZ2h0PSIyIiBmaWxsPSIjNDkzMDQxIi8+PHJlY3QgeD0iNCIgeT0iNCIgd2lkdGg9IjciIGhlaWdodD0iMSIgZmlsbD0iI2VkYWM4MCIvPjxyZWN0IHg9IjMiIHk9IjUiIHdpZHRoPSI4IiBoZWlnaHQ9IjUiIGZpbGw9IiNlZGFjODAiLz48cmVjdCB4PSIyIiB5PSI3IiB3aWR0aD0iMiIgaGVpZ2h0PSIyIiBmaWxsPSIjZWRhYzgwIi8+PHJlY3QgeD0iNCIgeT0iNiIgd2lkdGg9IjEiIGhlaWdodD0iMSIgZmlsbD0iIzI0MjQzOCIvPjxyZWN0IHg9IjUiIHk9IjEwIiB3aWR0aD0iNSIgaGVpZ2h0PSIyIiBmaWxsPSIjZWRhYzgwIi8+PHJlY3QgeD0iMyIgeT0iMTIiIHdpZHRoPSI5IiBoZWlnaHQ9IjIiIGZpbGw9IiM1MzdlYTYiLz48cmVjdCB4PSIxIiB5PSIxNCIgd2lkdGg9IjEzIiBoZWlnaHQ9IjgiIGZpbGw9IiM1MzdlYTYiLz48cmVjdCB4PSI2IiB5PSIxMiIgd2lkdGg9IjMiIGhlaWdodD0iOSIgZmlsbD0iI2ZmZjFjYiIvPjxyZWN0IHg9IjEiIHk9IjIxIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSIjZWRhYzgwIi8+PHJlY3QgeD0iMTEiIHk9IjIxIiB3aWR0aD0iMyIgaGVpZ2h0PSIyIiBmaWxsPSIjZWRhYzgwIi8+PHJlY3QgeD0iNCIgeT0iMjIiIHdpZHRoPSI3IiBoZWlnaHQ9IjIiIGZpbGw9IiMyNDI0MzgiLz48cmVjdCB4PSI0IiB5PSIyNCIgd2lkdGg9IjMiIGhlaWdodD0iNiIgZmlsbD0iIzI0MjQzOCIvPjxyZWN0IHg9IjgiIHk9IjI0IiB3aWR0aD0iMyIgaGVpZ2h0PSI2IiBmaWxsPSIjMjQyNDM4Ii8+PHJlY3QgeD0iMyIgeT0iMzAiIHdpZHRoPSI0IiBoZWlnaHQ9IjIiIGZpbGw9IiNmZmYxY2IiLz48cmVjdCB4PSI4IiB5PSIzMCIgd2lkdGg9IjQiIGhlaWdodD0iMiIgZmlsbD0iI2ZmZjFjYiIvPjxyZWN0IHg9IjQiIHk9IjIiIHdpZHRoPSI0IiBoZWlnaHQ9IjEiIGZpbGw9IiM3ZDQ2NWMiLz48L3N2Zz4=" alt="Maya">
+    <div class="maya" id="mayafallback" hidden role="img" aria-label="Maya (vector fallback)">
+      <span class="hairback"></span><span class="head"></span><span class="fringe"></span>
+      <span class="eye l"></span><span class="eye r"></span>
+      <span class="cheek l"></span><span class="cheek r"></span>
+      <span class="smile"></span>
+      <span class="jacket"></span><span class="tee"></span>
+      <span class="arm l"><i class="hand"></i></span><span class="arm r"><i class="hand"></i></span>
+      <span class="leg l"></span><span class="leg r"></span>
+      <span class="shoe l"></span><span class="shoe r"></span>
+    </div>
+    <span class="pip heart" id="pip-h" aria-hidden="true">❤️</span>
+    <span class="pip shoulder" id="pip-s" aria-hidden="true">💪</span>
+  </div>
+
+  <div class="talk t-teacher" id="bub-t" role="status" aria-live="polite">Surprise! Everyone will present their work to the class today.</div>
+  <div class="talk t-maya" id="bub-m" role="status" aria-live="polite"></div>
+  <div class="talk t-final" id="bub-f" role="status" aria-live="polite"></div>
+
+  <!-- breathing ring above Maya -->
+  <div class="ringwrap" id="ringwrap">
+    <div class="ring" id="ring" role="button" tabindex="0" aria-label="Breathing ring: press and hold while it grows, release while it shrinks">
+      <span class="face" id="ringface" aria-hidden="true"></span>
+      <span class="lbl" id="ringlbl">READY</span>
+    </div>
+  </div>
+
+  <div class="claps" id="claps" aria-hidden="true">👏👏👏</div>
+  <div class="pitov" id="pitov" hidden>
+    <p class="script" style="color:#ffe9a8;font-size:21px;">the storm got big — it happens. it's okay.</p>
+    <p style="font-weight:600;font-size:16px;">Breathe one slow breath with Maya: hold while it grows, release while it shrinks.</p>
+    <div class="ring" id="pitring" role="button" tabindex="0" aria-label="Guided recovery breath: hold while it grows, release while it shrinks">
+      <span class="face" aria-hidden="true"></span>
+      <span class="lbl" id="pitlbl">READY</span>
+    </div>
+  </div>
+</div>
+
+
+    <!-- the story, narrated -->
+    <div class="storybar" role="status" aria-live="polite">
+      <b>Story</b><span id="story-x">Tuesday morning. Miss Cole's classroom — Maya, 13, is halfway through her worksheet when…</span>
+    </div>
+
+    <!-- instructions: slow and explicit -->
+    <div class="instr small muted" id="instr">
+      <span class="pill" style="transform:rotate(-2deg);">WATCH THE RING</span>
+      <span><b>Press &amp; hold</b> while it <b>grows</b> (breathe IN) · <b>Let go</b> while it <b>shrinks</b> (breathe OUT) · two gentle breaths</span>
+    </div>
+    <div class="hud">
+      <span class="face" id="face" aria-hidden="true">😟</span>
+      <span class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="55" aria-label="Tension level">
+        <span class="rest" id="trest"></span>
+        <span class="notch" id="tnotch"></span>
+      </span>
+      <span class="tcol">
+        <span class="tval" id="tval">55%</span>
+        <span class="tlab">tension</span>
+      </span>
+    </div>
+    <div class="pips" aria-label="breaths completed">
+      <span class="slot" id="s1">BREATH 1</span>
+      <span class="slot" id="s2">BREATH 2</span>
+    </div>
+    <button class="cta" id="btn-start">▶ Start the announcement</button>
+    <button class="cta" id="btn-again" style="margin-top:8px;" hidden>↻ Play it again</button>
+    <button class="cta" id="btn-next" hidden>NEXT · SCENARIO 2 — THE CROWDED CORRIDOR →</button>
+  </section>
+
+  <section class="card" id="endcard" hidden>
+    <div class="tape" aria-hidden="true"></div><br>
+    <h2 class="script" style="font-size:24px;">Maya raised her hand and began. 🎤</h2>
+    <p class="small muted" style="margin-top:4px;">Two gentle breaths lowered her tension — that's the whole skill: a pause you can take anywhere.</p>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+      <span class="pill" style="transform:rotate(-2deg);" id="end-pts">+0 PTS ✦</span>
+      <span class="pill dim" id="end-best">Best: —</span>
+    </div>
+    <p class="stars" id="end-stars" style="text-align:center;margin-top:8px;" aria-label="stars earned">☆ ☆ ☆</p>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+    <p class="small muted" style="margin-top:4px;" id="end-line"></p>
+    <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+      <span class="chip navy" style="margin-top:2px;">Skill learned: Slow breathing</span>
+      <span class="chip gold" id="badge" style="background:var(--gold);color:#23262e;border-color:#5c4a00;margin-top:2px;">🏅 BREATHING PRO</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <p class="small muted" style="text-align:center;">More scenarios coming: <a id="pill-corridor" class="pill dim" aria-disabled="true" style="text-decoration:none;">2 · Corridor</a> <span class="pill dim">3 · Homework</span> <span class="pill dim">4 · Canteen</span></p>
+  </section>
+
+  <footer>Managing Maya · Scenario 1 · Beat Modules hackathon, 28 Nov 2026</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var clamp=function(v,a,b){return Math.max(a,Math.min(b,v));};
+var S={soundOn:true,t:55,breaths:0,started:false,pit:false,driftT:null};
+/* the story, beat by beat */
+var STORY={
+ b0:"Tuesday morning. Miss Cole's classroom — Maya, 13, is halfway through her worksheet when…",
+ b1:"the announcement lands. Maya's heart starts tapping.",
+ b2:"the room turns warm and busy. Her shoulders climb toward her ears.",
+ b3:"the wait feels long. The ring appears — her breathing beacon.",
+ b4:"one slow breath in… and out. Her shoulders drop.",
+ b4b:"two breaths. The storm stays a cloud.",
+ pit:"the wait won for a moment — the storm got big. Breathe one slow breath with her.",
+ b5:"Miss Cole calls her name. Maya steps to the front, steadier than yesterday's Maya.",
+ b6:"“Good morning, everyone.” The class leans in. Scene complete."
+};
+function story(k){$('story-x').textContent=STORY[k];}
+function tone(f,d,v,t){
+  if(!S.soundOn)return;
+  try{
+    S.ac=S.ac||new (window.AudioContext||window.webkitAudioContext)();
+    var o=S.ac.createOscillator(),g=S.ac.createGain();
+    o.type=t||'sine';o.frequency.value=f;
+    g.gain.setValueAtTime(v||0.07,S.ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001,S.ac.currentTime+d);
+    o.connect(g);g.connect(S.ac.destination);o.start();o.stop(S.ac.currentTime+d);
+  }catch(e){}
+}
+var chime=function(){tone(523,0.12,0.06);setTimeout(function(){tone(784,0.22,0.06);},110);};
+var soft=function(){tone(392,0.15,0.05);};
+
+/* ---------- tension chrome (fixed rainbow revealed by a grey cover) ---------- */
+function hud(){
+  S.t=clamp(S.t,0,100);
+  $('trest').style.width=(100-S.t)+'%';
+  $('tnotch').style.left='calc('+S.t+'% - 3px)';
+  $('face').textContent=S.t<40?'🙂':(S.t<75?'😟':'😰');
+  $('tval').textContent=Math.round(S.t)+'%';
+  document.querySelector('.hud .meter').setAttribute('aria-valuenow',Math.round(S.t));
+  if(S.t>=100&&!S.pit){pitStop();}
+}
+/* drift: the wait feeds the tension while she's stuck facing the class */
+function startDrift(){
+  clearInterval(S.driftT);
+  var last=performance.now();
+  S.driftT=setInterval(function(){
+    var now=performance.now(),dt=(now-last)/1000;last=now;
+    if(!S.started||S.pit)return;
+    if(R.done<2&&document.getElementById("endcard").hidden){S.t+=0.9*dt;hud();}
+  },400);
+}
+
+/* ---------- OVERLOAD PIT STOP: the story moment where the storm wins for a beat ---------- */
+function pitStop(){
+  if(S.pit||!S.started)return; S.pit=true;
+  clearInterval(S.driftT);
+  var ov=$('pitov');ov.hidden=false;
+  story("pit"); tone(196,0.16,0.05,'square'); tone(180,0.4,0.05,'triangle');
+  var ring=$('pitring'),lbl=$('pitlbl');
+  var phase="in",arm=false,held=false,started=false,timer=null;
+  function ph(p){phase=p;ring.classList.toggle("out",p==="out");
+    if(p==="in"){ring.style.transition="transform 4s linear";ring.style.transform="scale(1.6)";lbl.textContent="BREATHE IN ✦ hold";}
+    else{ring.style.transition="transform 4s linear";ring.style.transform="scale(1)";lbl.textContent="BREATHE OUT ✦ let go";}
+    clearTimeout(timer);timer=setTimeout(function(){ph(p==="in"?"out":"in");},4000);
+  }
+  function done(){
+    clearTimeout(timer);clearTimeout(S.pitTo);
+    ring.removeEventListener("pointerdown",pdown);ring.removeEventListener("pointerup",pup);
+    S.pit=false;ov.hidden=true;S.t=58;hud();soft();story("b4b");
+  }
+  S.pitTo=setTimeout(done,30000);
+  function pdown(e){e.preventDefault();held=true;arm=(phase==="in");if(!started){started=true;ph("in");}}
+  function pup(){if(!held)return;held=false;if(phase==="out"&&arm)done();else arm=(phase==="in");}
+  ring.addEventListener("pointerdown",pdown);
+  ring.addEventListener("pointerup",pup);
+  ring.addEventListener("keydown",function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();held=true;arm=(phase==="in");if(!started){started=true;ph("in");}}});
+  ring.addEventListener("keyup",function(e){if(e.key===" "||e.key==="Enter"){held=false;if(phase==="out"&&arm)done();}});
+}
+
+/* ---------- GAMIFICATION: score, perfect timing, combo, quests, stars ---------- */
+S.score=0;S.perf=0;S.combo=false;
+function pop(txt,perf){
+  var s=document.createElement('span');s.className='pop'+(perf?' perf':'');s.textContent=txt;
+  s.style.left='calc(46.5% + 30px)';s.style.bottom='56%';
+  $('scene').appendChild(s);setTimeout(function(){s.remove();},1200);
+}
+function addScore(n,txt,perf){
+  S.score+=n;$('score').textContent='⭐ '+S.score+' PTS';pop(txt,perf);
+}
+function quest(id){var q=$(id);q.classList.add('on');}
+function arpeggio(){tone(659,0.08,0.05);setTimeout(function(){tone(880,0.09,0.05);},80);setTimeout(function(){tone(1046,0.12,0.05);},170);}
+
+/* ---------- story beats (slow, labelled) ---------- */
+var D=null;
+function say(el,text){ /* swap a bubble with a readable fade */
+  D&&D.classList.remove('show');
+  setTimeout(function(){D=el;el.textContent=text;el.classList.add('show');},260);
+}
+function beat1(){ // announcement
+  say($('bub-t'),'Surprise! Everyone will present their work to the class today.');
+  story('b1');S.t=58;hud();
+  quest('q1');tone(300,0.1,0.05);
+  setTimeout(beat2,3400);
+}
+function beat2(){ // Maya notices signals
+  $('pip-h').classList.add('on');$('pip-s').classList.add('on');
+  quest('q2');story('b2');S.t=66;hud();
+  say($('bub-m'),'“My heart is tapping… my shoulders are climbing.”');
+  setTimeout(startBeacon,3600);
+}
+function startBeacon(){
+  $('ringwrap').style.display='';
+  $('ringlbl').textContent='HOLD ME';
+  story('b3');startDrift();
+  var hint=$('instr');
+  hint.innerHTML='<span class="pill" style="transform:rotate(-2deg);">BREATHE WITH MAYA</span> <span>Press & <b>hold</b> while the ring grows (IN) · <b>let go</b> while it shrinks (OUT)</span>';
+}
+
+/* ---------- the ring: hold = grow (IN), release = shrink (OUT) ---------- */
+var R={phase:'ready',held:false,armed:false,timer:null,done:0};
+var ring=$('ring');
+function phase(p){
+  R.phase=p;
+  var lbl=$('ringlbl'),f=$('ringface');
+  if(p==='in'){
+    ring.classList.add('grow2');ring.classList.remove('out');
+    lbl.textContent='BREATHE IN ✦ hold';f&&(f.style.backgroundPosition='0 0');
+    tone(392,0.08,0.04);
+    clearTimeout(R.timer);R.timer=setTimeout(function(){phase('top');},4000);
+  }else if(p==='top'){
+    lbl.textContent='HOLD …';
+    clearTimeout(R.timer);R.timer=setTimeout(function(){phase('out');},700);
+  }else if(p==='out'){
+    ring.classList.remove('grow2');ring.classList.add('out');
+    R.tOut=performance.now();
+    lbl.textContent='BREATHE OUT ✦ let go';
+    tone(294,0.1,0.04);
+    clearTimeout(R.timer);R.timer=setTimeout(function(){phase('missed');},4200);
+  }else if(p==='missed'){
+    /* kept holding through the whole shrink — ask again, gently */
+    R.armed=false;R.held=false;
+    lbl.textContent='Ready again…';ring.classList.remove('out','grow2');ring.classList.add('hint-wob');
+    setTimeout(function(){ring.classList.remove('hint-wob');},450);
+    soft();
+    clearTimeout(R.timer);R.timer=setTimeout(function(){startCycle();if(R.held)phase('in');},1400);
+  }
+}
+function startCycle(){ R.armed=false; ring.classList.remove('out'); }
+function down(){
+  R.held=true;
+  if(R.phase==='ready'||R.phase==='missed'||R.phase==='out'){ R.armed=(R.phase!=='out'); phase('in'); }
+  else if(R.phase==='out'){ /* early re-hold during shrink: restart in */ R.armed=true; phase('in'); }
+  tone(320,0.06,0.03);
+}
+function up(){
+  if(!R.held)return;R.held=false;
+  if(R.phase==='in'){
+    // released too early: gentle nudge
+    $('ringlbl').textContent='hold while it grows…';ring.classList.add('hint-wob');
+    setTimeout(function(){ring.classList.remove('hint-wob');},420);soft();
+  }else if(R.phase==='out'&&R.armed){
+    breathDone();
+  }else if(R.phase==='top'){
+    R.armed=true;phase('out'); // released just at the top — count as the out cue starting
+  }
+}
+function breathDone(){
+  R.done++;R.armed=false;
+  $('s'+R.done).classList.add('on');
+  story(R.done===1?'b4':'b4b');
+  /* release timing inside the shrink window → PERFECT */
+  var elapsed=(performance.now()-R.tOut)/1000,perfect=elapsed<=1.7;
+  var gained=40;
+  if(perfect){
+    gained+=25;S.perf++;
+    ring.classList.add('sparkle');setTimeout(function(){ring.classList.remove('sparkle');},700);
+    arpeggio();addScore(gained,'PERFECT! +'+gained,true);
+  }else{
+    soft();chime();addScore(gained,'+'+gained,false);
+  }
+  S.t-=22;hud();
+  quest('q3');
+  if(R.perfectStreak===undefined)R.perfectStreak=0;
+  R.perfectStreak=perfect?(R.perfectStreak+1):0;
+  if(R.perfectStreak>=2&&!S.combo){S.combo=true;$('streakchip').hidden=false;addScore(15,'COMBO ×2 +15',true);}
+  if(R.done>=2){
+    $('ringlbl').textContent='STEADY ✦';ring.classList.remove('grow2','out');clearTimeout(R.timer);
+    clearInterval(S.driftT);
+    finish();
+  }else{
+    $('ringlbl').textContent='one more…';
+    ring.classList.remove('grow2','out');
+    clearTimeout(R.timer);
+    setTimeout(function(){
+      if(R.held){phase('in');}          /* already breathing again — leave armed alone */
+      else{R.phase='missed';phase('missed');}
+    },1200);
+    R.phase='ready';
+  }
+}
+ring.addEventListener('pointerdown',function(e){e.preventDefault();down();});
+ring.addEventListener('pointerup',up);
+ring.addEventListener('pointerleave',function(){up();R.held=false;});
+ring.addEventListener('pointercancel',function(){R.held=false;});
+ring.addEventListener('keydown',function(e){if(e.key===' '||e.key==='Enter'){e.preventDefault();down();}});
+ring.addEventListener('keyup',function(e){if(e.key===' '||e.key==='Enter'){up();}});
+
+/* ---------- finale ---------- */
+function finish(){
+  $('instr').innerHTML='<span class="pill" style="transform:rotate(-2deg);">STEADY</span> <span>The ring did its job — tension down, shoulders down. Ready.</span>';
+  setTimeout(function(){
+    story('b5');
+    ['pu1','pu2','pu3'].forEach(function(id){$(id).classList.add('show');});
+    say($('bub-t'),'“Thank you, Maya — you’re first.”');
+    setTimeout(function(){
+      say($('bub-f'),'“I’m nervous. I can start with my first sentence.”');
+      $('maya').classList.add('up');
+      $('claps').classList.add('show');
+      quest('q4');chime();
+      setTimeout(function(){story('b6');setTimeout(showEnd,3400);},2600);
+    },2800);
+  },1600);
+}
+function showEnd(){
+  /* stars from tension + perfect breaths */
+  var stars=1;
+  if(S.t<45||S.perf>=1)stars=2;
+  if(S.t<25&&S.perf>=2)stars=3;
+  $('end-stars').textContent=['☆ ☆ ☆','★ ☆ ☆','★ ★ ☆','★ ★ ★'][stars];
+  $('end-pts').textContent='+'+S.score+' PTS ✦';
+  S.best=Math.max(S.best||0,S.score);
+  $('end-best').textContent='Best: '+S.best+' PTS';
+  $('end-line').textContent=S.perf>=2
+    ?'Both breaths landed on the beat — PERFECT timing. Maya walks up steady.'
+    :(S.perf===1?'One PERFECT breath — the skill is landing.':'Tension down, breaths banked. Every run makes her steadier.');
+  if(S.combo)$('badge').textContent='🏅 COMBO STAR';
+  /* confetti (skipped under reduced motion) */
+  if(!document.body.classList.contains('reducedmotion')){
+    var c=$('confetti'),glyphs=['✦','✧','⭐','💛','🎉'];
+    for(var i=0;i<16;i++){
+      (function(){
+        var s=document.createElement('i');s.textContent=glyphs[i%glyphs.length];
+        s.style.left=(4+Math.random()*92)+'%';
+        s.style.animationDelay=(Math.random()*1.4)+'s';
+        s.style.fontSize=(12+Math.random()*14)+'px';
+        c.appendChild(s);setTimeout(function(){s.remove();},4200);
+      })();
+    }
+  }
+  $('endcard').hidden=false;
+  $('btn-next').hidden=false;
+  var pc=$('pill-corridor');
+  pc.classList.remove('dim');pc.setAttribute('aria-disabled','false');pc.href='scenario-corridor.html#passed';
+  $('endcard').scrollIntoView({behavior:'smooth'});
+}
+
+/* ---------- boot ---------- */
+$('ringwrap').style.display='none';
+hud();
+$('btn-start').addEventListener('click',function(){
+  this.hidden=true;
+  try{S.ac=S.ac||new (window.AudioContext||window.webkitAudioContext)();S.ac.resume&&S.ac.resume();}catch(e){}
+  S.started=true;story('b0');tone(523,0.1,0.06);
+  beat1();
+});
+$('btn-again').addEventListener('click',function(){
+  S.t=55;S.breaths=0;R.done=0;R.armed=false;R.held=false;R.phase='ready';R.perfectStreak=0;
+  S.score=0;S.perf=0;S.combo=false;S.pit=false;
+  clearInterval(S.driftT);$('pitov').hidden=true;
+  ['pu1','pu2','pu3'].forEach(function(id){$(id).classList.remove('show');});
+  clearTimeout(R.timer);
+  ['s1','s2'].forEach(function(id){$(id).classList.remove('on');});
+  ['q1','q2','q3','q4'].forEach(function(id){$(id).classList.remove('on');});
+  $('score').textContent='⭐ 0 PTS';$('streakchip').hidden=true;$('confetti').innerHTML='';
+  $('ring').classList.remove('grow2','out');$('ringlbl').textContent='HOLD ME';
+  $('maya').classList.remove('up');$('claps').classList.remove('show');
+  $('pip-h').classList.remove('on');$('pip-s').classList.remove('on');
+  $('endcard').hidden=true;$('btn-again').hidden=true;$('btn-next').hidden=true;$('btn-start').hidden=false;
+  var pc=$('pill-corridor');pc.classList.add('dim');pc.setAttribute('aria-disabled','true');pc.removeAttribute('href');
+  hud();story('b0');window.scrollTo(0,0);
+});
+$('t-sound').addEventListener('click',function(){S.soundOn=!S.soundOn;this.setAttribute('aria-pressed',String(S.soundOn));if(S.soundOn)soft();});
+$('t-motion').addEventListener('click',function(){this.setAttribute('aria-pressed',String(document.body.classList.toggle('reducedmotion')));});
+$('t-notes').addEventListener('click',function(){$('notes').classList.toggle('open');});
+$('btn-next').addEventListener('click',function(){location.href='scenario-corridor.html#passed';});
+/* self-containment: if the embedded art ever fails to render, swap to the CSS chibi */
+$('mayaimg').addEventListener('error',function(){
+  this.hidden=true;document.getElementById('mayafallback').hidden=false;
+});
+window.__sc1={st:function(){return S;},ringState:function(){return R;},start:beathack,
+  setT:function(v){S.t=v;hud();}};
+function beathack(){beat1();}
+})();
+</script>
+</body>
+</html>
