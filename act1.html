@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<title>Steady Signal — Act 1</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<!--
+  STEADY SIGNAL · ACT 1 — "The Announcement"  (Beat Modules · Challenge 03 · emotional regulation)
+  One self-contained file: HTML + CSS + JS, no dependencies. Fonts load from Google Fonts
+  (the beatmodules demo already loads them; everything degrades to system fonts offline).
+
+  Components in Act 1 (per the brief):
+  • Visual stimuli — the scenario plays out on the scene panel while the player watches.
+  • Tension bar    — rises with each stressful event (and slowly drifts up); overload at 100%.
+  • Breathing ring — press & hold while it fills (In), release while it empties (Out).
+                     Each correctly timed breath lowers the tension bar.
+
+  Drop-in for https://beatmodules-demo.vercel.app/student/dashboard/learn :
+    <iframe src=".../act1.html" style="width:100%;aspect-ratio:16/11;border:0;border-radius:18px"></iframe>
+  or host this file (GitHub Pages / any static host) and link it as a game round.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Bangers&family=Special+Elite&family=Caveat:wght@500;700&family=Poppins:wght@600;700;800&display=swap">
+<style>
+/* ============ DESIGN TOKENS — Beat Modules "exercise-book paper" ============ */
+/* layout: dark app frame + one cream graph-paper sheet, doodle cards stacked */
+:root{
+  --frame:#0f1729;              /* app frame navy (pupil app bg)            */
+  --paper:#f7f5ec;              /* exercise-book sheet                      */
+  --paper-2:#fffdf6;            /* card surface                             */
+  --grid:rgba(43,84,190,.14);   /* graph-paper grid line                    */
+  --margin-line:rgba(233,64,129,.30);
+  --ink:#1c2451;                /* borders + strong text (blue-black)       */
+  --soft:#5d6483;               /* muted text                               */
+  --royal:#2438c9;              /* display blue                             */
+  --cta:#0abf85;                /* primary green button                     */
+  --cta-shadow:#078f5e;
+  --gold:#ffd700;               /* pts pill (verified from live app)        */
+  --gold-2:#e3b400;             /* secondary gold action                    */
+  --pink:#ff4fa3;               /* washi tape                               */
+  --magenta:#f0417f;            /* doodle border of the active card         */
+  --red:#d94f4e;                /* section chip / hot zone                  */
+  --warm:#f4e492;               /* sticky note                              */
+  --warm-2:#f7eb9f;
+  --warm-ink:#8a6d00;
+  --calm:#159f8c;               /* breathing teal                           */
+  --amber:#eab94d;              /* rising tension                           */
+  --alert:#e2574c;              /* hot tension                              */
+  --scene:#121a30;              /* scene panel navy                         */
+  --scene-2:#1b2743;
+  --shadow:4px 4px 0 rgba(28,36,81,1);
+  --shadow-soft:3px 3px 0 rgba(0,0,0,.18);
+  color-scheme:light;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--frame);
+  color:var(--ink);
+  font-family:'Fredoka','Inter',system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  font-size:16px; line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:14px 34px;
+  -webkit-font-smoothing:antialiased; user-select:none;
+}
+/* the paper sheet */
+.sheet{
+  max-width:620px; margin:0 auto; position:relative;
+  background:
+    repeating-linear-gradient(0deg,  transparent 0 27px, var(--grid) 27px 28px),
+    repeating-linear-gradient(90deg, transparent 0 27px, var(--grid) 27px 28px),
+    var(--paper);
+  border-radius:6px; box-shadow:0 10px 34px rgba(0,0,0,.45);
+  padding:26px 16px 30px; overflow:hidden;
+}
+.sheet::before{ /* notebook margin line */
+  content:""; position:absolute; inset:0 auto 0 40px; width:2px; background:var(--margin-line);
+}
+.sheet::after{ /* top margin double rule */
+  content:""; position:absolute; inset:64px 0 auto 0; height:2px; background:var(--margin-line);
+}
+.stack{display:flex;flex-direction:column;gap:18px;position:relative;}
+
+/* ---- app bar mock (parody of pupil dashboard top bar) ---- */
+.appbar{max-width:620px;margin:0 auto 12px;display:flex;align-items:center;gap:10px;}
+.appbar .you{flex:1;display:flex;align-items:center;gap:8px;background:#f6c700;border:2.5px solid #101418;
+  border-radius:8px;padding:6px 10px;box-shadow:3px 3px 0 rgba(0,0,0,.4);}
+.appbar .you b{font-family:'Poppins',sans-serif;font-size:13px;letter-spacing:.4px;color:#101418;}
+.appbar .pill{flex:none;}
+
+/* ---- shared bits ---- */
+.pill{ /* EXACT pts styling harvested from the live demo */
+  font-family:'Poppins',sans-serif;font-size:11px;font-weight:800;letter-spacing:.4px;
+  background:var(--gold);color:#000;border:2px solid #000;border-radius:0;
+  padding:4px 9px;box-shadow:var(--shadow-soft);display:inline-block;
+}
+.pill.dim{opacity:.55;}
+.chip{ /* section tag, e.g. VIDEO / GAME ROUND */
+  font-family:'Poppins',sans-serif;font-size:10.5px;font-weight:800;letter-spacing:.8px;
+  text-transform:uppercase;border-radius:4px;padding:4px 9px;display:inline-block;
+  border:2px solid var(--ink);
+}
+.chip.red{background:var(--red);color:#fff;border-color:#7e2625;}
+.chip.warm{background:var(--warm);color:var(--warm-ink);}
+.chip.pink{background:var(--pink);color:#fff;border-color:#8f1f57;}
+.chip.navy{background:#223064;color:#fff;border-color:var(--ink);}
+.card{
+  background:var(--paper-2);border:2px solid var(--ink);border-radius:12px;
+  box-shadow:var(--shadow); padding:16px; position:relative;
+}
+.card.live{outline:2px dashed var(--magenta);outline-offset:5px;}
+.sticker{position:absolute;top:-11px;right:14px;transform:rotate(3deg);z-index:3;}
+.tape{position:absolute;top:-12px;left:26px;width:92px;height:24px;z-index:3;transform:rotate(-4deg);
+  background:repeating-linear-gradient(45deg,rgba(255,79,163,.85) 0 8px,rgba(255,138,193,.85) 8px 16px);
+  border-left:2px solid rgba(143,31,87,.5);border-right:2px solid rgba(143,31,87,.5);}
+h1,h2,p{margin:0;}
+h1.display{
+  font-family:'Bangers','Fredoka',impact,sans-serif;font-weight:400;
+  color:var(--royal);letter-spacing:2px;text-shadow:3px 3px 0 rgba(240,65,127,.35);
+  text-transform:uppercase;text-wrap:balance;
+}
+h2{font-size:19px;font-weight:600;line-height:1.2;}
+.script{font-family:'Caveat',cursive;color:var(--magenta);}
+.typew{font-family:'Special Elite',cursive;}
+.muted{color:var(--soft);}
+.small{font-size:13.5px;}
+button{font:inherit;cursor:pointer;}
+button:focus-visible{outline:3px solid var(--royal);outline-offset:2px;}
+.cta{
+  display:block;width:100%;background:var(--cta);color:#fff;
+  font-family:'Poppins',sans-serif;font-size:13px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;
+  border:2px solid var(--ink);border-radius:8px;padding:14px;
+  box-shadow:4px 4px 0 var(--cta-shadow), var(--shadow); margin-top:12px;
+}
+.cta:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--cta-shadow),var(--shadow);}
+.chipbtn{
+  background:var(--paper-2);color:var(--ink);border:2px solid var(--ink);border-radius:999px;
+  padding:7px 13px;font-size:13px;font-weight:600;box-shadow:2px 2px 0 rgba(28,36,81,.8);
+}
+.chipbtn[aria-pressed="true"]{background:var(--ink);color:var(--paper);}
+.chipbtn:active{transform:translate(1px,1px);}
+
+/* ============ 1 · SCENE (visual stimuli) ============ */
+.scene{
+  position:relative;aspect-ratio:16/10;border:2px solid var(--ink);border-radius:12px;
+  overflow:hidden;background:
+    radial-gradient(circle at 20% 15%, rgba(255,255,255,.06), transparent 42%),
+    radial-gradient(circle at 82% 88%, rgba(37,56,201,.16), transparent 38%),
+    linear-gradient(180deg,var(--scene-2),var(--scene));
+  box-shadow:inset 0 0 0 6px rgba(255,255,255,.03);
+}
+.scene .playing{
+  position:absolute;top:10px;left:10px;z-index:4;display:flex;align-items:center;gap:6px;
+  font-family:'Poppins',sans-serif;font-size:10px;font-weight:800;letter-spacing:.8px;color:#fff;
+  background:rgba(0,0,0,.45);border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:4px 9px;
+}
+.playing .dot{width:7px;height:7px;border-radius:50%;background:var(--red);}
+.playing.on .dot{animation:blink 1.4s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+.beatn{position:absolute;top:10px;right:10px;z-index:4;}
+.cast{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:8%;
+  padding-bottom:52px;}
+.cast .e{font-size:64px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5));}
+.cast .e.sm{font-size:44px;opacity:.9;}
+.cast .maya{z-index:2;}
+.scene.ready .cast .e,.scene.ready .bubble{animation:none;}
+.floaty{animation:floaty 3.4s ease-in-out infinite;}
+.floaty.d1{animation-delay:.6s;} .floaty.d2{animation-delay:1.2s;}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.bubble{
+  position:absolute;z-index:5;left:50%;top:16%;transform:translateX(-50%);
+  background:var(--paper-2);border:2px solid var(--ink);border-radius:14px;
+  padding:9px 14px;font-weight:600;font-size:16.5px;max-width:78%;text-align:center;
+  box-shadow:3px 3px 0 rgba(0,0,0,.55);
+}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);
+  border:6px solid transparent;border-top-color:var(--ink);}
+.bubble.pop{animation:pop .5s cubic-bezier(.2,1.6,.4,1);}
+@keyframes pop{0%{transform:translateX(-50%) scale(.6);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+/* gentle scene shake on a stressful event */
+.tremor{animation:tremor .5s;}
+@keyframes tremor{0%,100%{transform:translate(0,0)}25%{transform:translate(-5px,2px)}50%{transform:translate(4px,-2px)}75%{transform:translate(-3px,1px)}}
+/* caption bar (subtitles carry the story) */
+.caption{
+  margin-top:10px;background:var(--paper-2);border:2px solid var(--ink);border-radius:10px;
+  padding:10px 12px;font-size:16px;min-height:64px;box-shadow:var(--shadow);
+}
+.caption .t{font-family:'Special Elite',cursive;font-size:12px;color:var(--warm-ink);
+  letter-spacing:.6px;display:block;margin-bottom:2px;}
+
+/* ============ 2 · TENSION BAR ============ */
+.tensionrow{display:flex;align-items:center;gap:10px;margin-top:12px;}
+.face{font-size:32px;line-height:1;flex:none;transition:transform .3s;}
+.face.pulse{animation:facepulse .6s;}
+@keyframes facepulse{0%,100%{transform:scale(1)}50%{transform:scale(1.22)}}
+.meter{flex:1;position:relative;height:26px;border:2px solid var(--ink);border-radius:10px;
+  background:#efe9d8;overflow:hidden;}
+.meter .fill{position:absolute;inset:0 auto 0 0;width:4%;border-radius:0;
+  background:var(--calm);transition:width .3s, background-color .4s;}
+.meter .fill.rising{background:var(--amber);}
+.meter .fill.hot{background:var(--alert);animation:hotglow .9s infinite;}
+@keyframes hotglow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.25)}}
+.meter .tick{position:absolute;top:0;bottom:0;width:2px;background:rgba(28,36,81,.35);}
+.meter .tick.t40{left:40%;} .meter .tick.t75{left:75%;}
+.tval{flex:none;font-family:'Poppins',sans-serif;font-weight:800;font-size:14px;min-width:46px;text-align:right;
+  font-variant-numeric:tabular-nums;}
+.zones{display:flex;justify-content:space-between;font-family:'Poppins',sans-serif;font-size:10px;
+  letter-spacing:.5px;color:var(--soft);margin-top:5px;text-transform:uppercase;font-weight:700;}
+
+/* ============ 3 · BREATHING RING ============ */
+.ringwrap{display:flex;flex-direction:column;align-items:center;gap:12px;padding:16px 0 4px;}
+.ring{
+  position:relative;width:200px;height:200px;border-radius:50%;
+  background:#e8e2cf;border:2.5px solid var(--ink);box-shadow:var(--shadow);
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+  touch-action:none;cursor:pointer;
+}
+.ring .fill{position:absolute;left:0;bottom:0;width:100%;height:0%;background:rgba(21,159,140,.4);}
+.ring .wave{position:absolute;left:0;right:0;bottom:-6px;height:12px;border-radius:50% 50% 0 0;
+  background:rgba(21,159,140,.28);transform:translateY(8px);}
+.ring .phase{z-index:2;font-size:21px;font-weight:700;color:var(--ink);}
+.ring.flash{animation:ringflash .4s;}
+@keyframes ringflash{50%{box-shadow:0 0 0 8px rgba(21,159,140,.28), var(--shadow);}}
+.holdhint{min-height:24px;font-size:15.5px;text-align:center;color:var(--soft);font-weight:500;}
+.bank{display:flex;gap:7px;}
+.bank .coin{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink);background:transparent;}
+.bank .coin.on{background:var(--calm);}
+.toggles{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px;}
+
+/* ============ end card ============ */
+.skills{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.skill{display:flex;gap:12px;align-items:flex-start;}
+.skill .ico{font-size:22px;background:var(--warm);border:2px solid var(--ink);border-radius:10px;
+  padding:8px;flex:none;}
+.skill b{display:block;font-size:15px;}
+.skill span{font-size:13.5px;color:var(--soft);}
+.notes{display:none;margin-top:12px;border-top:2px dashed rgba(28,36,81,.3);padding-top:10px;}
+.notes.open{display:block;}
+.notes li{margin-bottom:6px;font-size:14px;}
+footer{margin-top:20px;text-align:center;font-family:'Caveat',cursive;font-size:17px;color:var(--soft);}
+
+/* ============ overload overlay ============ */
+.overlay{position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:10px;background:rgba(15,23,41,.82);color:#fff;text-align:center;padding:20px;
+  border-radius:10px;}
+.overlay .big{font-size:40px;}
+.overlay .msg{font-weight:600;font-size:17px;max-width:300px;}
+
+/* accessibility + reduced motion */
+body.reducedmotion .floaty, body.reducedmotion .meter .fill.hot, body.reducedmotion .face.pulse,
+body.reducedmotion .bubble.pop, body.reducedmotion .tremor, body.reducedmotion .ring.flash{animation:none !important;}
+body.highcontrast{--paper:#f2f1ea;--paper-2:#ffffff;--ink:#14203c;--soft:#3d4363;--grid:rgba(43,84,190,.22);}
+@media (prefers-reduced-motion: reduce){
+  .floaty,.meter .fill.hot,.face.pulse,.bubble.pop,.tremor,.ring.flash{animation:none !important;}
+}
+[hidden]{display:none !important;}
+</style>
+
+<!-- ================= THE SHEET ================= -->
+<div class="appbar" aria-hidden="true">
+  <div class="you"><span>🧑‍🎓</span><b>YOU · 100</b></div>
+  <span class="pill">+250 PTS</span>
+</div>
+
+<div class="sheet">
+  <div class="stack">
+
+    <!-- HEADER -->
+    <section class="card" style="text-align:center;">
+      <div class="tape" aria-hidden="true"></div>
+      <span class="chip red" style="position:absolute;top:-12px;left:50%;transform:translateX(-50%);z-index:3;">Beat Modules · Challenge 03</span>
+      <br><br>
+      <h1 class="display">Steady Signal · Act 1</h1>
+      <p class="script" style="font-size:20px;">meet Maya, 13 — emotional regulation</p>
+      <p class="muted small" style="margin-top:8px;">Watch the scene. Watch the tension bar.
+        When it climbs, breathe with the ring. That's the whole lesson.</p>
+      <button class="cta" id="btn-start">▶ Start the announcement</button>
+      <p class="muted small" style="margin-top:8px;">One finger is all it takes. The subtitles tell the story.</p>
+    </section>
+
+    <!-- VISUAL STIMULI card -->
+    <section class="card" id="card-scene" aria-label="Visual stimuli: the scenario plays out here">
+      <span class="sticker" aria-hidden="true">✦</span>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="chip pink">Visual stimuli</span>
+        <span class="playing" id="playing"><span class="dot"></span><span id="playing-t">PAUSED</span></span>
+      </div>
+      <div class="scene ready" id="scene" style="margin-top:12px;">
+        <div class="playing" aria-hidden="true" style="display:none;"></div>
+        <span class="beatn pill dim" id="beatn">beat 0/5</span>
+        <div class="bubble pop" id="bubble" aria-hidden="true">Ready to watch</div>
+        <div class="cast" id="cast"></div>
+        <div class="overlay" id="overlay" hidden>
+          <div class="big" aria-hidden="true">🌊</div>
+          <p class="msg">The storm got big — it's okay. It happens to everyone.</p>
+          <p class="script" style="color:#ffd7ee;font-size:19px;">Breathe one slow breath with Maya…</p>
+        </div>
+      </div>
+      <div class="caption" role="status" aria-live="polite">
+        <span class="t" id="cap-t">SCENE</span>
+        <span id="cap-x">Press start — the scenario will play out like a short video.</span>
+      </div>
+
+      <!-- TENSION BAR card-in-card -->
+      <div style="margin-top:14px;border-top:2px dashed rgba(28,36,81,.25);padding-top:12px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <span class="chip red">Tension bar</span>
+          <span class="small muted">stressful events push it up · breathing pulls it down</span>
+        </div>
+        <div class="tensionrow">
+          <span class="face" id="face" aria-hidden="true">🙂</span>
+          <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="100" aria-valuenow="4"
+               aria-label="Tension level">
+            <div class="fill" id="tfill"></div>
+            <div class="tick t40" aria-hidden="true"></div><div class="tick t75" aria-hidden="true"></div>
+          </div>
+          <span class="tval" id="tval">4%</span>
+        </div>
+        <div class="zones"><span>steady</span><span>wound up</span><span>overload 100%</span></div>
+      </div>
+    </section>
+
+    <!-- BREATHING RING card -->
+    <section class="card" id="card-ring" aria-label="Breathing ring: press and hold to breathe">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+        <span class="chip navy">Breathing ring</span>
+        <span class="small muted typew">hold on IN · let go on OUT</span>
+      </div>
+      <div class="ringwrap">
+        <div class="ring" id="ring" role="button" tabindex="0" aria-label="Press and hold to breathe in, release to breathe out">
+          <div class="wave" aria-hidden="true"></div>
+          <div class="fill" id="rfill"></div>
+          <div class="phase" id="rphase" aria-live="polite">Ready</div>
+        </div>
+        <div class="holdhint" id="holdhint">Touch anywhere on the ring to begin.</div>
+        <div class="bank" id="bank" aria-label="Steady breaths banked"></div>
+        <div class="toggles">
+          <button class="chipbtn" id="t-sound" aria-pressed="true">🔊 Sound</button>
+          <button class="chipbtn" id="t-motion" aria-pressed="false">🌀 Reduced motion</button>
+          <button class="chipbtn" id="t-contrast" aria-pressed="false">◐ High contrast</button>
+          <button class="chipbtn" id="t-notes">🧑‍🏫 Teacher notes</button>
+        </div>
+        <div class="notes" id="notes">
+          <p class="typew" style="margin-bottom:6px;">mechanic → skill mapping</p>
+          <ul style="margin:0;padding-left:18px;">
+            <li>Watching the scenario &amp; naming what happens → <i>Understanding emotions in body signals.</i></li>
+            <li>Timing press-and-hold breaths against the tension bar → <i>Managing emotional intensity.</i></li>
+            <li>No fail state — overload is a guided-breath pit stop, never a restart.</li>
+            <li>Language rule: never "wrong" or "lost", only "the signal got louder".</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- END card -->
+    <section class="card" id="card-end" hidden>
+      <div class="tape" aria-hidden="true"></div>
+      <br>
+      <h2>Maya walked in steady. 🎒</h2>
+      <p class="small muted" style="margin-top:4px;" id="end-sub">Act 1 complete — you kept her tension in the steady zone.</p>
+      <div style="display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap;">
+        <span class="pill" style="transform:rotate(-2deg);">+150 PTS ✦</span>
+        <span class="pill dim" id="end-steady">Steadiness: —</span>
+      </div>
+      <div class="skills">
+        <div class="skill"><div class="ico">👀</div><div><b>Watch the stimulus</b><span>The scenario plays out — noticing early beats is the first skill.</span></div></div>
+        <div class="skill"><div class="ico">🫁</div><div><b>Breathe on time</b><span>Hold on the fill, release on the empty — intensity has a dial.</span></div></div>
+        <div class="skill"><div class="ico">📊</div><div><b>Track the tension</b><span>Keeping an eye on the bar kept Maya under the overload line.</span></div></div>
+      </div>
+      <button class="cta" id="btn-again">↻ Run it again — busier day</button>
+    </section>
+
+    <footer>Steady Signal · Act 1 prototype · Beat Modules hackathon, 28 Nov 2026</footer>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------------- helpers ---------------- */
+var $ = function(id){return document.getElementById(id);};
+var clamp = function(v,a,b){return Math.max(a,Math.min(b,v));};
+function tone(freq,dur,vol,type){
+  if(!state.soundOn) return;
+  try{
+    state.ac = state.ac || new (window.AudioContext||window.webkitAudioContext)();
+    var o=state.ac.createOscillator(), g=state.ac.createGain();
+    o.type=type||'sine'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol||0.07, state.ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, state.ac.currentTime+dur);
+    o.connect(g); g.connect(state.ac.destination);
+    o.start(); o.stop(state.ac.currentTime+dur);
+  }catch(e){}
+}
+var chime = function(){tone(523,0.12,0.06); setTimeout(function(){tone(784,0.22,0.06);},110);};
+var soft  = function(){tone(392,0.15,0.05);};
+var buzz  = function(){tone(196,0.16,0.05,'square');};
+
+/* ---------------- state ---------------- */
+var state = {
+  ac:null, soundOn:true,
+  tension:4, running:false, beat:-1, drift:1.05,
+  breaths:0, chances:0, driftTimer:null,
+  overload:false
+};
+
+/* ---------------- story beats ----------------
+   Each beat: the scene re-renders (visual stimuli), a stressful event
+   fires, and the tension bar jumps. Drift keeps pressure on between beats. */
+var BEATS = [
+  {cast:[["👩‍🏫",64,""],["🧍‍♀️",52,"sm"],["🧒",44,"sm d1"]],
+   bubble:"“Everybody presents their piece today!”", spike:16,
+   cap:"Miss Cole announces to the class", x:"Miss Cole: “Today, everyone presents their piece to the class.”"},
+  {cast:[["🧍‍♀️",70,"maya"],["🫀",40,"sm d1"]],
+   bubble:"me? why me?", spike:18, thought:true,
+   cap:"Maya's chest goes tight", x:"Maya wasn't expecting this. Her chest tightens, her heart taps faster."},
+  {cast:[["🪑",46,"sm"],["🪑",46,"sm d1"],["🧍‍♀️",58,"maya"],["🗣️",40,"sm d2"]],
+   bubble:"", spike:14,
+   cap:"The room turns warm and busy", x:"Chairs scrape. Voices stack up. The room turns warm and busy."},
+  {cast:[["🧍‍♀️",64,""],["🧒",52,"sm d1"]],
+   bubble:"“Are you going first?”", spike:18,
+   cap:"A friend whispers a question", x:"A friend leans over: “Are you going first?”"},
+  {cast:[["🖥️",52,""],["🧍‍♀️",70,"maya d1"],["👀",36,"sm"],["👀",36,"sm d2"]],
+   bubble:"everyone is waiting…", spike:20,
+   cap:"The projector sticks on her slide", x:"The projector sticks on Maya's slide. Everyone is waiting."}
+];
+
+/* ---------------- tension bar ---------------- */
+var FACES = {ok:"🙂", mid:"😟", hot:"😰"};
+function setTension(v){
+  state.tension = clamp(v,0,100);
+  var f=$("tfill"), s=$("tval"), m=$("face");
+  f.style.width = state.tension+"%";
+  f.classList.toggle("rising", state.tension>=40 && state.tension<75);
+  f.classList.toggle("hot", state.tension>=75);
+  s.textContent = Math.round(state.tension)+"%";
+  m.textContent = state.tension<40?FACES.ok:(state.tension<75?FACES.mid:FACES.hot);
+  if(state.tension>=75) { m.classList.remove("pulse"); void m.offsetWidth; m.classList.add("pulse"); }
+  $(".meter").setAttribute("aria-valuenow", Math.round(state.tension));
+  if(state.tension>=100 && !state.overload && state.running) overload();
+}
+
+/* ---------------- scene renderer ---------------- */
+function renderBeat(b, first){
+  var cast=$("cast"); cast.innerHTML="";
+  b.cast.forEach(function(c){
+    var d=document.createElement("div");
+    d.className="e "+c[2];
+    d.textContent=c[0];
+    if(!first && !document.body.classList.contains("reducedmotion") && c[2].indexOf("sm")<0) d.classList.add("floaty");
+    cast.appendChild(d);
+  });
+  var bub=$("bubble");
+  bub.hidden = !b.bubble;
+  bub.textContent = b.bubble || "";
+  bub.classList.remove("pop"); void bub.offsetWidth; if(b.bubble) bub.classList.add("pop");
+  $("cap-t").textContent = b.thought ? "INSIDE MAYA" : "SCENE";
+  $("cap-x").textContent = b.x + (b.thought ? "" : "");
+  var sc=$("scene");
+  if(!document.body.classList.contains("reducedmotion")){
+    sc.classList.remove("tremor"); void sc.offsetWidth; sc.classList.add("tremor");
+  }
+  tone(300+state.beat*40, 0.1, 0.05);
+}
+
+/* ---------------- story loop ---------------- */
+function beatStep(i){
+  if(!state.running) return;
+  state.beat=i;
+  var b=BEATS[i];
+  $("beatn").textContent = "beat "+(i+1)+"/5";
+  renderBeat(b, false);
+  setTension(state.tension + b.spike);
+  /* schedule next beat */
+  if(i+1<BEATS.length){
+    setTimeout(function(){ if(state.running) beatStep(i+1); }, 9500);
+  } else {
+    /* resolve after a settling window */
+    setTimeout(function(){
+      if(!state.running) return;
+      finish();
+    }, 7000);
+  }
+}
+function startStory(){
+  state.running=true; state.beat=-1;
+  $("scene").classList.remove("ready");
+  $("playing").classList.add("on");
+  $("playing-t").textContent="PLAYING";
+  $("btn-start").textContent="▶ Playing…";
+  beatStep(0);
+}
+
+/* ---------------- breathing ring ---------------- */
+var RING = {IN:4.0, OUT:4.0, phase:"in", t0:0, held:false, armed:false, timer:null, started:false};
+var coinTotal=6, coins=[];
+function buildBank(){
+  var b=$("bank"); b.innerHTML=""; coins=[];
+  for(var i=0;i<coinTotal;i++){
+    var c=document.createElement("span"); c.className="coin"; b.appendChild(c); coins.push(c);
+  }
+}
+function paintBank(){
+  coins.forEach(function(c,i){ c.classList.toggle("on", i<Math.min(state.breaths,coinTotal)); });
+}
+function ringPhase(phase){
+  RING.phase=phase; RING.t0=performance.now();
+  var fill=$("rfill"), ph=$("rphase"), hint=$("holdhint");
+  if(phase==="in"){
+    fill.style.transition="height "+RING.IN+"s linear";
+    fill.style.height="100%";
+    ph.textContent="In…";
+    hint.textContent="Hold the ring while it fills";
+    tone(392,0.08,0.04);
+  }else{
+    fill.style.transition="height "+RING.OUT+"s linear";
+    fill.style.height="0%";
+    ph.textContent="Out…";
+    hint.textContent="Release — let it empty";
+  }
+  clearTimeout(RING.timer);
+  RING.timer=setTimeout(function(){ ringPhase(phase==="in"?"out":"in"); }, phase==="in"?RING.IN*1000:RING.OUT*1000);
+}
+function ringArm(){ /* first touch */
+  if(RING.started) return;
+  RING.started=true;
+  $("ring").setAttribute("aria-pressed","true");
+  ringPhase("in");
+}
+var ringEl=$("ring");
+function ringDown(e){
+  e.preventDefault();
+  if(e.pointerType==="mouse" && e.button!==0) return;
+  ringEl.setPointerCapture && e.pointerId!==undefined && ringEl.setPointerCapture(e.pointerId);
+  RING.held=true; ringArm();
+  tone(300+Math.random()*40, 0.06, 0.03);
+}
+function ringUp(e){
+  if(!RING.held) return;
+  RING.held=false; ringEl.removeAttribute("aria-pressed");
+  /* a steady breath = held through the whole In phase, released during Out */
+  var inIn = RING.phase==="in";
+  if(inIn){
+    hintSay("Let go on the OUT — that's the steady part");
+    buzz();
+  }else if(RING.armed){
+    steadyBreath();
+  }else{
+    hintSay("Hold through the fill first, then release");
+  }
+  RING.armed=false;
+}
+function hintSay(t){ $("holdhint").textContent=t; }
+ringEl.addEventListener("pointerdown", ringDown);
+window.addEventListener("pointerup", ringUp);
+window.addEventListener("pointercancel", function(){RING.held=false;});
+ringEl.addEventListener("keydown", function(e){
+  if(e.key===" "||e.key==="Enter"){ e.preventDefault(); if(!RING.held){RING.held=true; ringArm();} }
+});
+ringEl.addEventListener("keyup", function(e){
+  if(e.key===" "||e.key==="Enter"){ ringUp(e); }
+});
+
+/* mark arm/hold correctness at phase boundary */
+function watchPhases(){
+  (function loop(){
+    if(RING.phase==="in"){
+      if(RING.held){ RING.armed=true; }
+    }else{
+      if(RING.held===false){ /* released already fine */ }
+    }
+    /* during Out, if user holds again, not armed */
+    requestAnimationFrame(watchPhases);
+  })();
+}
+watchPhases();
+
+function steadyBreath(){
+  state.breaths++; paintBank();
+  chime();
+  var r=$("ring"); r.classList.remove("flash"); void r.offsetWidth; r.classList.add("flash");
+  if(state.overload){ unOverload(); return; }
+  setTension(state.tension - 14);
+  hintSay(state.breaths===1 ? "One down. That pulls the bar down." : "Steady breath ×"+state.breaths+" — you've got this.");
+}
+
+/* ---------------- overload pit stop ---------------- */
+function overload(){
+  state.overload=true;
+  $("overlay").hidden=false;
+  $("playing-t").textContent="PAUSED";
+  $("playing").classList.remove("on");
+  $("chip-scene-note") && 0;
+  state.storyPaused = state.beat;
+  tone(180,0.4,0.05,'triangle');
+  /* gentle coach: tension sits at 100 until one guided breath lands */
+  hintSay("Storm peak — follow Maya: hold through the fill, release on the empty.");
+}
+function unOverload(){
+  state.overload=false;
+  $("overlay").hidden=true;
+  $("playing").classList.add("on");
+  $("playing-t").textContent="PLAYING";
+  setTension(58);
+  soft();
+}
+
+/* ---------------- finish ---------------- */
+function finish(){
+  state.running=false;
+  $("playing").classList.remove("on");
+  $("playing-t").textContent="END OF SCENE";
+  var ok = state.tension < 75;
+  $("card-end").hidden=false;
+  $("end-sub").textContent = ok
+    ? "Act 1 complete — you kept her tension in the steady zone."
+    : "Act 1 complete — the storm got loud, and Maya still walked in. That's regulation too.";
+  $("end-steady").textContent = "Steadiness: "+Math.round(clamp(state.breaths/Math.max(1,state.chances)*100,0,100))+"%";
+  $("card-scene").classList.remove("live");
+  $("card-end").scrollIntoView({behavior:"smooth",block:"start"});
+  chime();
+}
+
+/* ---------------- ticking pressure ---------------- */
+function startDrift(){
+  clearInterval(state.driftTimer);
+  var last=performance.now();
+  state.driftTimer=setInterval(function(){
+    var now=performance.now(), dt=(now-last)/1000; last=now;
+    if(!state.running) return;
+    setTension(state.tension + state.drift*dt);
+  }, 400);
+}
+
+/* ---------------- toggles ---------------- */
+$("t-sound").addEventListener("click", function(){
+  state.soundOn=!state.soundOn; this.setAttribute("aria-pressed", String(state.soundOn));
+  if(state.soundOn) soft();
+});
+$("t-motion").addEventListener("click", function(){
+  var on=document.body.classList.toggle("reducedmotion");
+  this.setAttribute("aria-pressed", String(on));
+});
+$("t-contrast").addEventListener("click", function(){
+  var on=document.body.classList.toggle("highcontrast");
+  this.setAttribute("aria-pressed", String(on));
+});
+$("t-notes").addEventListener("click", function(){
+  $("notes").classList.toggle("open"); tone(400,0.08,0.04);
+});
+
+/* ---------------- boot / restart ---------------- */
+function resetGame(){
+  state.tension=4; state.running=false; state.beat=-1;
+  state.breaths=0; state.chances=0; state.overload=false;
+  clearTimeout(RING.timer);
+  RING.started=false; RING.held=false; RING.armed=false;
+  $("overlay").hidden=true;
+  $("rfill").style.transition="none"; $("rfill").style.height="0%";
+  $("rphase").textContent="Ready";
+  $("holdhint").textContent="Touch anywhere on the ring to begin.";
+  paintBank();
+  $("beatn").textContent="beat 0/5";
+  $("bubble").hidden=false; $("bubble").textContent="Ready to watch";
+  var cast=$("cast"); cast.innerHTML="";
+  var d=document.createElement("div"); d.className="e"; d.textContent="🧍‍♀️"; cast.appendChild(d);
+  $("cap-t").textContent="SCENE";
+  $("cap-x").textContent="Press start — the scenario will play out like a short video.";
+  $("playing").classList.remove("on"); $("playing-t").textContent="PAUSED";
+  $("card-end").hidden=true;
+  $("btn-start").textContent="▶ Start the announcement";
+}
+$("btn-start").addEventListener("click", function(){
+  tone(523,0.1,0.06);
+  if(state.running) return;
+  state.chances=0;
+  $("card-scene").classList.add("live");
+  startStory(); startDrift();
+});
+$("btn-again").addEventListener("click", function(){
+  resetGame();
+  state.chances=0;
+  $("card-end").scrollIntoView({behavior:"smooth",block:"end"});
+  /* busier day: slightly stronger drift */
+  state.drift=1.4;
+  setTimeout(function(){
+    tone(523,0.1,0.06);
+    $("card-scene").classList.add("live");
+    startStory(); startDrift();
+  }, 350);
+});
+
+/* count breath opportunities whenever an In phase ends while running */
+var _opCounter = null;
+(function countChances(){
+  var prevPhase=RING.phase;
+  setInterval(function(){
+    if(prevPhase==="in" && RING.phase==="out" && state.running && RING.started){ state.chances++; }
+    prevPhase=RING.phase;
+  }, 400);
+})();
+
+/* initial paint */
+buildBank(); resetGame();
+
+/* debug hooks for smoke tests (harmless in production) */
+window.__act1 = {
+  tension: function(){ return state.tension; },
+  breaths: function(){ return state.breaths; },
+  beat: function(){ return state.beat; },
+  over: function(){ return state.overload; },
+  running: function(){ return state.running; },
+  doBreath: function(){ RING.armed=true; steadyBreath(); },
+  setTension: setTension
+};
+})();
+</script>
+</html>
